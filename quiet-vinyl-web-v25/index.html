@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Quiet Vinyl" />
+  <title>Quiet Vinyl</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="appRoot">
+    <!-- 主畫布：背景毛玻璃 + 黑膠旋轉 + 1:1 消光極簡唱臂 -->
+    <canvas id="stageCanvas"></canvas>
+
+    <!-- 歌名與歌手層（長按／右鍵開啟排版工作台） -->
+    <div id="titleLayer" class="ui-layer">
+      <div id="titleHitbox" class="title-hitbox">
+        <div id="titleInner" class="title-inner">
+          <div id="trackTitle" class="track-title">等待播放中</div>
+          <div id="trackArtist" class="track-artist">請在 Spotify 開啟音樂播放</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 四層非對稱滾動同步歌詞層 -->
+    <div id="lyricsLayer" class="ui-layer lyrics-layer hidden">
+      <div id="lyricsStage" class="lyrics-stage"></div>
+    </div>
+
+    <!-- 進度條層 -->
+    <div id="seekLayer" class="ui-layer">
+      <div id="seekBar" class="seek-bar" role="slider" aria-label="播放進度" tabindex="0">
+        <div class="seek-track-wrap">
+          <div class="seek-track">
+            <div id="seekFill" class="seek-fill"></div>
+          </div>
+          <div id="seekThumb" class="seek-thumb"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Material 3 控制膠囊層 -->
+    <div id="controlsLayer" class="ui-layer">
+      <div id="controlsScaleWrap" class="controls-scale-wrap">
+        <div id="controlsCapsule" class="controls-capsule">
+          <button id="prevBtn" class="skip-btn" aria-label="上一首" type="button">
+            <span class="skip-halo"></span>
+            <svg viewBox="0 0 24 24" class="ctrl-icon">
+              <rect x="4.3" y="4.8" width="3.1" height="14.4" rx="1.2" fill="currentColor" />
+              <path d="M19.7 4.8L8.6 12L19.7 19.2Z" fill="currentColor" />
+            </svg>
+          </button>
+
+          <button id="playPauseBtn" class="play-btn" aria-label="播放或暫停" type="button">
+            <svg id="playIcon" viewBox="0 0 24 24" class="ctrl-icon play-svg">
+              <path d="M6 3.6L20.4 12L6 20.4Z" fill="currentColor" />
+            </svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" class="ctrl-icon pause-svg hidden">
+              <rect x="5.3" y="3.8" width="5.3" height="16.4" rx="1.6" fill="currentColor" />
+              <rect x="13.4" y="3.8" width="5.3" height="16.4" rx="1.6" fill="currentColor" />
+            </svg>
+          </button>
+
+          <button id="nextBtn" class="skip-btn" aria-label="下一首" type="button">
+            <span class="skip-halo"></span>
+            <svg viewBox="0 0 24 24" class="ctrl-icon">
+              <path d="M4.3 4.8L15.4 12L4.3 19.2Z" fill="currentColor" />
+              <rect x="16.6" y="4.8" width="3.1" height="14.4" rx="1.2" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 統一防燒屏調暗遮罩（單層覆蓋全畫面，確保唱片與封面永不分層） -->
+    <div id="dimOverlay"></div>
+
+    <!-- 排版工作台（長按／右鍵歌名喚出） -->
+    <div id="layoutPanel" class="panel-overlay hidden dock-bottom">
+      <div class="m3-panel" id="layoutPanelCard">
+        <div class="panel-header">
+          <span id="layoutPanelTitle" class="panel-title">排版 · 直屏經典</span>
+          <div class="panel-actions">
+            <button id="layoutDockBtn" class="panel-icon-btn" type="button" aria-label="切換面板上下位置">
+              <svg viewBox="0 0 24 24" class="panel-action-icon dock-arrow" aria-hidden="true">
+                <path d="M12 6.2L17.4 11.6M12 6.2L6.6 11.6M12 6.2V17.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button id="layoutCloseBtn" class="panel-icon-btn emphasized" type="button" aria-label="完成">
+              <svg viewBox="0 0 24 24" class="panel-action-icon" aria-hidden="true">
+                <path d="M5.6 12.4L10.1 16.9L18.6 7.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="expressive-tab-bar" id="layoutCategoryTabs" role="tablist" aria-label="排版分類">
+          <button class="expressive-tab selected" data-cat="0" type="button" aria-label="唱片" title="唱片">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4.2" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-cat="1" type="button" aria-label="唱臂" title="唱臂">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <circle cx="17.2" cy="5.8" r="2.7" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <circle cx="17.2" cy="5.8" r="0.9" fill="currentColor" />
+              <line x1="15.5" y1="8.1" x2="10.2" y2="15.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
+              <line x1="10.2" y1="15.5" x2="6.3" y2="18.2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-cat="2" type="button" aria-label="歌名" title="歌名">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <path d="M5.2 6.5H18.8M12 6.5V18.3" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-cat="3" id="layoutCtrlTabBtn" type="button" aria-label="按鍵" title="按鍵">
+            <svg viewBox="0 0 24 24" class="tab-glyph ctrl-tab-play-glyph" aria-hidden="true">
+              <path d="M8.2 6.1L18.2 12L8.2 17.9Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="tab-glyph ctrl-tab-seek-glyph hidden" aria-hidden="true">
+              <rect x="3.5" y="10.6" width="17" height="2.8" rx="1.4" fill="currentColor" opacity="0.34" />
+              <rect x="3.5" y="10.6" width="10.2" height="2.8" rx="1.4" fill="currentColor" />
+              <circle cx="13.7" cy="12" r="2.7" fill="currentColor" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-cat="4" type="button" aria-label="歌詞" title="歌詞">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <rect x="4" y="4.8" width="10.8" height="2.0" rx="1.0" fill="currentColor" opacity="0.52" />
+              <rect x="4" y="9.1" width="16.0" height="3.3" rx="1.65" fill="currentColor" />
+              <rect x="4" y="14.6" width="10.8" height="2.0" rx="1.0" fill="currentColor" opacity="0.52" />
+              <rect x="4" y="18.3" width="7.2" height="1.6" rx="0.8" fill="currentColor" opacity="0.36" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-cat="5" id="layoutGestureTabBtn" type="button" aria-label="互動" title="互動">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <path d="M6.8 9.2A6.5 6.5 0 0 1 17.4 7.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <polyline points="17.8,4.6 17.8,8.0 14.4,8.0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M17.2 14.8A6.5 6.5 0 0 1 6.6 16.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <polyline points="6.2,19.4 6.2,16.0 9.6,16.0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="2.1" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+        <div id="layoutControlsBody" class="panel-body"></div>
+        <div class="panel-footer">
+          <button id="resetLayoutBtn" class="reset-pill" type="button">重置唱片位置</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 外觀與護屏面板（長按／右鍵唱臂喚出） -->
+    <div id="appearancePanel" class="panel-overlay hidden dock-bottom">
+      <div class="m3-panel" id="appearancePanelCard">
+        <div class="panel-header">
+          <span id="appearancePanelTitle" class="panel-title">背景</span>
+          <div class="panel-actions">
+            <button id="appearanceDockBtn" class="panel-icon-btn" type="button" aria-label="切換面板上下位置">
+              <svg viewBox="0 0 24 24" class="panel-action-icon dock-arrow" aria-hidden="true">
+                <path d="M12 6.2L17.4 11.6M12 6.2L6.6 11.6M12 6.2V17.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button id="appearanceCloseBtn" class="panel-icon-btn emphasized" type="button" aria-label="完成">
+              <svg viewBox="0 0 24 24" class="panel-action-icon" aria-hidden="true">
+                <path d="M5.6 12.4L10.1 16.9L18.6 7.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="expressive-tab-bar" id="appearanceTabs" role="tablist" aria-label="外觀與護屏分類">
+          <button class="expressive-tab selected" data-tab="0" type="button" aria-label="背景" aria-selected="true">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <rect x="4" y="5" width="16" height="14" rx="3.4" fill="none" stroke="currentColor" stroke-width="2.1" />
+              <circle cx="9.2" cy="9.5" r="1.45" fill="currentColor" />
+              <path d="M5.6 16.6L10.2 12.1L13.3 15.0L15.8 12.7L18.6 16.6" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-tab="4" type="button" aria-label="盤面" aria-selected="false">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4.2" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-tab="1" type="button" aria-label="配色" aria-selected="false">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <circle cx="12" cy="6.6" r="2.2" fill="currentColor" />
+              <circle cx="17.4" cy="12" r="2.2" fill="currentColor" />
+              <circle cx="12" cy="17.4" r="2.2" fill="currentColor" />
+              <circle cx="6.6" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-tab="2" type="button" aria-label="護屏" aria-selected="false">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <path d="M12 3.8L18.4 6.5V11.8C18.4 16.0 15.6 19.6 12 20.8C8.4 19.6 5.6 16.0 5.6 11.8V6.5L12 3.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="2.1" fill="currentColor" opacity="0.82" />
+            </svg>
+          </button>
+          <button class="expressive-tab" data-tab="3" type="button" aria-label="連線" aria-selected="false">
+            <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
+              <path d="M5.4 9.2C9.6 7.3 14.4 7.3 18.6 9.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M7.1 12.8C10.2 11.4 13.8 11.4 16.9 12.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+              <path d="M8.8 16.3C10.9 15.4 13.1 15.4 15.2 16.3" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div id="appearanceBody" class="panel-body"></div>
+      </div>
+    </div>
+
+    <!-- 初次連線／登入畫面 -->
+    <div id="setupOverlay" class="setup-overlay hidden">
+      <div class="setup-card">
+        <div class="setup-brand">Quiet Vinyl</div>
+        <p class="setup-desc">
+          連接你的 Spotify 帳號，把 iPhone、iPad 或 Windows 變成 OLED 極簡黑膠唱機。
+        </p>
+
+        <div class="setup-field">
+          <label for="clientIdInput">Spotify Client ID</label>
+          <input id="clientIdInput" type="text" placeholder="貼上 32 碼 Client ID" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="setup-uri-box">
+          <div class="setup-uri-head">
+            <span>Redirect URI（貼進 Spotify 後台）</span>
+            <button id="copyRedirectBtn" class="mini-pill" type="button">複製網址</button>
+          </div>
+          <code id="redirectUriDisplay"></code>
+        </div>
+
+        <button id="spotifyLoginBtn" class="primary-btn" type="button">使用 Spotify 登入</button>
+        <button id="demoModeBtn" class="secondary-btn" type="button">先免登入預覽畫面（展示模式）</button>
+
+        <div class="gesture-hints">
+          <span>長按／雙擊唱片：放大模式</span>
+          <span>長按／右鍵唱臂：背景與連線</span>
+          <span>長按／右鍵歌名：排版微調</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 輕量提示氣泡 -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
