@@ -481,14 +481,16 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
+  const APP_VERSION = 'web-v26';
+
   const PREVIEW_LYRICS = {
     isSynced: true,
     isPreview: true,
     lines: [
-      { timeMs: 0, text: '上一句歌詞會柔和地向上淡出' },
-      { timeMs: 3000, text: '正在唱到的主句最長、最粗也最清晰' },
-      { timeMs: 6000, text: '下一句在下方靜靜準備進入焦點' },
-      { timeMs: 9000, text: '下下句更小更淡，沒有上上句' }
+      { timeMs: 0, text: '唱針輕落，時間開始慢轉' },
+      { timeMs: 3000, text: '在黑膠微光裡，靜靜聽見旋律的形狀' },
+      { timeMs: 6000, text: '每一圈旋轉，都留住此刻的餘溫' },
+      { timeMs: 9000, text: APP_VERSION }
     ]
   };
 
@@ -948,7 +950,8 @@
       discScrubEnabled: true,
       tonearmScrubEnabled: true,
       discScrubSecPerRev: 30,
-      hapticsEnabled: true
+      hapticsEnabled: true,
+      hapticStrength: 40
     }),
     discStyleConfig: loadJson('qv_disc_style', {
       sheenBreath: true,
@@ -1133,10 +1136,22 @@
     toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
   }
 
-  function triggerHaptic(pattern) {
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (IS_IOS) {
+    document.documentElement.classList.add('is-ios');
+  }
+
+  function triggerHaptic(baseMs) {
     if (state.gestureConfig.hapticsEnabled === false) return;
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try { navigator.vibrate(pattern); } catch (_) {}
+      const strength = clamp(
+        typeof state.gestureConfig.hapticStrength === 'number' ? state.gestureConfig.hapticStrength : 40,
+        10,
+        100
+      );
+      const scaled = Math.max(2, Math.round(baseMs * (strength / 100)));
+      try { navigator.vibrate(scaled); } catch (_) {}
     }
   }
 
@@ -3193,6 +3208,28 @@
           renderLayoutPanel();
         })
       );
+      if (g.hapticsEnabled !== false) {
+        const hapticStrength = clamp(typeof g.hapticStrength === 'number' ? g.hapticStrength : 40, 10, 100);
+        let lastPreviewVib = 0;
+        layoutControlsBody.append(
+          createExpressiveSlider({
+            label: '震度',
+            value: hapticStrength,
+            min: 10,
+            max: 100,
+            format: (v) => `${Math.round(v)}%`,
+            onChange: (v) => {
+              const rounded = Math.round(v);
+              saveGesture({ hapticStrength: rounded });
+              const nowP = performance.now();
+              if (nowP - lastPreviewVib >= 180) {
+                lastPreviewVib = nowP;
+                triggerHaptic(20);
+              }
+            }
+          })
+        );
+      }
       const hint = document.createElement('p');
       hint.className = 'hint-text';
       hint.textContent = '在唱片畫圓滑動可快轉／倒帶，抓著唱臂內外滑動可直接落針跳轉；皆於放手時送出進度，不影響長按放大與唱臂設定';
@@ -4084,7 +4121,7 @@
       };
       label = '歌詞設定';
     } else {
-      saveGesture({ discScrubEnabled: true, tonearmScrubEnabled: true, discScrubSecPerRev: 30, hapticsEnabled: true });
+      saveGesture({ discScrubEnabled: true, tonearmScrubEnabled: true, discScrubSecPerRev: 30, hapticsEnabled: true, hapticStrength: 40 });
       renderLayoutPanel();
       showToast('已重置互動設定');
       return;
