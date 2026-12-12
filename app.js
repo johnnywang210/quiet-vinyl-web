@@ -268,7 +268,7 @@
       tonearmAngleDeg: defaultTonearmAngleFor(profileKey, cleanAnchor),
       tonearmScale: 1,
       zoomAnchor: cleanAnchor,
-      lyricsEnabled: true,
+      lyricsEnabled: false,
       lyricsAlpha: 1,
       lyricsScale: 1,
       lyricsLineGap: 10,
@@ -350,14 +350,14 @@
 
   function ensureOfficialLayoutDefaults() {
     try {
-      if (localStorage.getItem('qv_official_layout_defaults_v') === '1') return;
+      if (localStorage.getItem('qv_official_layout_defaults_v') === '2') return;
       const toRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith('qv_layout_')) toRemove.push(k);
       }
       toRemove.forEach((k) => localStorage.removeItem(k));
-      localStorage.setItem('qv_official_layout_defaults_v', '1');
+      localStorage.setItem('qv_official_layout_defaults_v', '2');
     } catch (_) {}
   }
 
@@ -577,7 +577,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v34';
+  const APP_VERSION = 'web-v35';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -1285,6 +1285,17 @@
     const compact = isSquare || (isLandscape && h < 420);
     const zoomed = state.isZoomed;
 
+    // 以三星 S25 Ultra（直屏 412×900 / 橫屏 900×412 / 外屏 380×380）為基準，
+    // 面對不同尺寸手機、平板與電腦螢幕自動等比例縮放字體、間距、偏移與控制元件
+    const refW = isSquare ? 380 : (isLandscape ? 900 : 412);
+    const refH = isSquare ? 380 : (isLandscape ? 412 : 900);
+    const scaleX = clamp(w / refW, 0.65, 3.20);
+    const scaleY = clamp(h / refH, 0.65, 3.20);
+    const geomScale = Math.sqrt(scaleX * scaleY);
+    const uiScale = clamp(Math.min(geomScale, scaleX * 1.12, scaleY * 1.12), 0.72, 2.40);
+    const controlsAutoScale = clamp(1 + (uiScale - 1) * 0.55, 0.82, 1.75);
+    const seekTrackScale = clamp(1 + (uiScale - 1) * 0.45, 0.85, 1.65);
+
     const profileKey = isSquare
       ? (zoomed ? 'square_zoomed' : 'square_classic')
       : isLandscape
@@ -1318,7 +1329,7 @@
     } else {
       if (isLandscape) baseDiscSize = Math.min(h * 0.80, w * 0.50);
       else if (isSquare) baseDiscSize = minSide * 0.37;
-      else baseDiscSize = Math.min(w * 0.66, h * 0.34, isLargeTablet ? 460 : 250);
+      else baseDiscSize = Math.min(w * 0.66, h * 0.34, 250 * uiScale);
     }
 
     let baseCenterX, baseCenterY;
@@ -1352,8 +1363,8 @@
     }
 
     const discSize = Math.max(48, baseDiscSize * t.discScale);
-    const centerX = baseCenterX + t.discOffsetX;
-    const centerY = baseCenterY - t.discOffsetY;
+    const centerX = baseCenterX + t.discOffsetX * scaleX;
+    const centerY = baseCenterY - t.discOffsetY * scaleY;
 
     // --- B. 對齊與左右邊距（自動避開放大落點） ---
     let alignBias = 0;
@@ -1363,78 +1374,80 @@
       else alignBias = 0;
     }
 
-    const baseMargin = (zoomed && isSquare) ? 16 : (zoomed ? 24 : 20);
+    const baseMargin = ((zoomed && isSquare) ? 16 : (zoomed ? 24 : 20)) * uiScale;
+    const scaledMarginOffsetX = t.marginOffsetX * scaleX;
     let startPad, endPad;
     if (!zoomed) {
       if (isLandscape) {
-        startPad = clamp(w * 0.56 + t.marginOffsetX, 0, Math.max(0, w * 0.80));
-        endPad = clamp(28 - t.marginOffsetX * 0.5, 8, Math.max(8, w * 0.35));
+        startPad = clamp(w * 0.56 + scaledMarginOffsetX, 0, Math.max(0, w * 0.80));
+        endPad = clamp(28 * uiScale - scaledMarginOffsetX * 0.5, 8, Math.max(8, w * 0.35));
       } else {
-        const m = clamp(baseMargin + t.marginOffsetX, 0, Math.max(8, w * 0.42));
+        const m = clamp(baseMargin + scaledMarginOffsetX, 0, Math.max(8, w * 0.42));
         startPad = m;
         endPad = m;
       }
     } else if (alignBias > 0.5) {
-      startPad = 16;
-      endPad = clamp((isLandscape ? 32 : baseMargin) + t.marginOffsetX, 0, Math.max(8, w * 0.55));
+      startPad = 16 * uiScale;
+      endPad = clamp((isLandscape ? 32 * uiScale : baseMargin) + scaledMarginOffsetX, 0, Math.max(8, w * 0.55));
     } else if (alignBias < -0.5) {
-      startPad = clamp((isLandscape ? 32 : baseMargin) + t.marginOffsetX, 0, Math.max(8, w * 0.55));
-      endPad = 16;
+      startPad = clamp((isLandscape ? 32 * uiScale : baseMargin) + scaledMarginOffsetX, 0, Math.max(8, w * 0.55));
+      endPad = 16 * uiScale;
     } else {
-      const m = clamp(20 + t.marginOffsetX, 0, Math.max(8, w * 0.42));
+      const m = clamp(20 * uiScale + scaledMarginOffsetX, 0, Math.max(8, w * 0.42));
       startPad = m;
       endPad = m;
     }
 
-    // --- C. 控制膠囊、進度條與歌名垂直位置 ---
-    const landClassicSeek = Math.max(76, h * 0.50 - 13);
-    const landZoomCtrl = clamp(h * 0.055, 18, 48);
+    // --- C. 控制膠囊、進度條與歌名垂直位置（全數依 S25 Ultra 基準比例縮放） ---
+    const landClassicSeek = Math.max(76 * scaleY, h * 0.50 - 13 * scaleY);
+    const landZoomCtrl = clamp(h * 0.055, 18 * scaleY, 48 * scaleY);
+    const compactSpacing = isSquare || isLandscape;
 
     let baseCtrlB, baseSeekB, baseTitleB, baseSeekW;
     if (!zoomed) {
       if (isLandscape) {
-        baseCtrlB = Math.max(12, landClassicSeek - 64);
+        baseCtrlB = Math.max(12 * scaleY, landClassicSeek - 64 * scaleY);
         baseSeekB = landClassicSeek;
-        baseTitleB = landClassicSeek + 40;
+        baseTitleB = landClassicSeek + 40 * scaleY;
         baseSeekW = w * 0.34;
       } else if (isSquare) {
         baseCtrlB = h * 0.205;
-        baseSeekB = h * 0.205 + 44;
-        baseTitleB = h * 0.205 + 72;
+        baseSeekB = h * 0.205 + 44 * scaleY;
+        baseTitleB = h * 0.205 + 72 * scaleY;
         baseSeekW = w * 0.68;
       } else {
-        baseCtrlB = 68;
-        baseSeekB = 126;
+        baseCtrlB = 68 * scaleY;
+        baseSeekB = 126 * scaleY;
         baseTitleB = h * 0.34;
         baseSeekW = w * 0.72;
       }
     } else if (effectiveAnchor === 'bottom') {
-      const topCtrlBase = clamp(h * (isLandscape ? 0.58 : 0.60), 110, Math.max(110, h - 180));
+      const topCtrlBase = clamp(h * (isLandscape ? 0.58 : 0.60), 110 * scaleY, Math.max(110 * scaleY, h - 180 * scaleY));
       baseCtrlB = topCtrlBase;
-      baseSeekB = topCtrlBase + (compact ? 48 : 58);
-      baseTitleB = topCtrlBase + (compact ? 80 : 96);
+      baseSeekB = topCtrlBase + (compactSpacing ? 48 : 58) * scaleY;
+      baseTitleB = topCtrlBase + (compactSpacing ? 80 : 96) * scaleY;
       baseSeekW = isLandscape ? w * 0.40 : w * 0.70;
     } else if (isLandscape) {
       if (effectiveAnchor === 'left' || effectiveAnchor === 'right') {
-        baseCtrlB = Math.max(12, landClassicSeek - 64);
+        baseCtrlB = Math.max(12 * scaleY, landClassicSeek - 64 * scaleY);
         baseSeekB = landClassicSeek;
-        baseTitleB = landClassicSeek + 40;
+        baseTitleB = landClassicSeek + 40 * scaleY;
         baseSeekW = w * 0.34;
       } else {
         baseCtrlB = landZoomCtrl;
-        baseSeekB = landZoomCtrl + (compact ? 48 : 58);
-        baseTitleB = landZoomCtrl + (compact ? 80 : 94);
+        baseSeekB = landZoomCtrl + 48 * scaleY;
+        baseTitleB = landZoomCtrl + 80 * scaleY;
         baseSeekW = w * 0.30;
       }
     } else if (isSquare) {
-      baseCtrlB = 14;
-      baseSeekB = 58;
-      baseTitleB = 86;
+      baseCtrlB = 14 * scaleY;
+      baseSeekB = 58 * scaleY;
+      baseTitleB = 86 * scaleY;
       baseSeekW = w * 0.45;
     } else {
-      baseCtrlB = 56;
-      baseSeekB = 114;
-      baseTitleB = (effectiveAnchor === 'top_left' || effectiveAnchor === 'top_right') ? 164 : h * 0.68;
+      baseCtrlB = 56 * scaleY;
+      baseSeekB = 114 * scaleY;
+      baseTitleB = (effectiveAnchor === 'top_left' || effectiveAnchor === 'top_right') ? 164 * scaleY : h * 0.68;
       baseSeekW = w * 0.54;
     }
 
@@ -1443,9 +1456,9 @@
     const isLyricsLayoutOpen = lyricsEnabledNow && hasActiveLyricsNow;
     const profileClosedDelta = lyricsClosedDeltaFor(profileKey, rawAnchor);
 
-    const ctrlBottom = baseCtrlB + t.controlsOffsetY;
-    const seekBottom = baseSeekB + t.seekOffsetY;
-    const titleBottom = baseTitleB + t.titleOffsetY;
+    const ctrlBottom = baseCtrlB + t.controlsOffsetY * scaleY;
+    const seekBottom = baseSeekB + t.seekOffsetY * scaleY;
+    const titleBottom = baseTitleB + t.titleOffsetY * scaleY;
     const seekWidth = clamp(baseSeekW * t.seekWidthScale, 48, Math.max(48, w - 16));
 
     const titleMaxW = (zoomed && effectiveAnchor === 'bottom') ? (isLandscape ? w * 0.60 : w * 0.88)
@@ -1455,33 +1468,33 @@
       : zoomed ? w * 0.72
       : w * 0.90;
 
-    const baseTitleSp = (isLandscape && !zoomed) ? (h >= 550 ? 27 : 21)
-      : (isLandscape && zoomed) ? (h >= 550 ? 25 : 19)
+    // 以 S25 Ultra 基準字級乘上 uiScale，平板與電腦螢幕平滑等比放大
+    const baseTitleSp = ((isLandscape && !zoomed) ? 21
+      : (isLandscape && zoomed) ? 19
       : (zoomed && isSquare) ? 20
       : isSquare ? 17
-      : zoomed ? (isLargeTablet ? 28 : 22)
-      : (isLargeTablet ? 24 : 18);
+      : zoomed ? 22
+      : 18) * uiScale;
 
-    const baseArtistSp = isLandscape ? (h >= 550 ? 15.5 : 13)
-      : isLargeTablet ? 15.5
-      : zoomed ? 13.5 : 12.5;
+    const baseArtistSp = (isLandscape ? 13
+      : zoomed ? 13.5 : 12.5) * uiScale;
 
     const isCornerAnchor = effectiveAnchor === 'top_left' || effectiveAnchor === 'top_right';
     let baseLyricsB;
     if (!zoomed) {
-      if (isLandscape) baseLyricsB = landClassicSeek + 108;
-      else if (isSquare) baseLyricsB = h * 0.205 + 124;
-      else baseLyricsB = baseSeekB + 56;
+      if (isLandscape) baseLyricsB = landClassicSeek + 108 * scaleY;
+      else if (isSquare) baseLyricsB = h * 0.205 + 124 * scaleY;
+      else baseLyricsB = baseSeekB + 56 * scaleY;
     } else if (effectiveAnchor === 'bottom') {
-      baseLyricsB = baseTitleB + 78;
+      baseLyricsB = baseTitleB + 78 * scaleY;
     } else if (isCornerAnchor) {
-      baseLyricsB = baseTitleB + 72;
+      baseLyricsB = baseTitleB + 72 * scaleY;
     } else if (isLandscape) {
-      baseLyricsB = landClassicSeek + 108;
+      baseLyricsB = landClassicSeek + 108 * scaleY;
     } else if (isSquare) {
-      baseLyricsB = 136;
+      baseLyricsB = 136 * scaleY;
     } else {
-      baseLyricsB = baseSeekB + 64;
+      baseLyricsB = baseSeekB + 64 * scaleY;
     }
 
     const lyricsEnabled = t.lyricsEnabled !== false;
@@ -1489,9 +1502,9 @@
     const lyricsScale = clamp(typeof t.lyricsScale === 'number' ? t.lyricsScale : 1, 0.6, 1.6);
     const lyricsLineGap = clamp(typeof t.lyricsLineGap === 'number' ? t.lyricsLineGap : 10, 0, 36);
     const lyricsWeight = clamp(typeof t.lyricsWeight === 'number' ? Math.round(t.lyricsWeight) : 700, 300, 900);
-    const lyricsOffsetX = typeof t.lyricsOffsetX === 'number' ? t.lyricsOffsetX : 0;
-    const lyricsOffsetY = typeof t.lyricsOffsetY === 'number' ? t.lyricsOffsetY : 0;
-    const lyricsBottom = clamp(baseLyricsB + lyricsOffsetY, 0, Math.max(0, h - 80));
+    const lyricsOffsetX = (typeof t.lyricsOffsetX === 'number' ? t.lyricsOffsetX : 0) * scaleX;
+    const lyricsOffsetY = (typeof t.lyricsOffsetY === 'number' ? t.lyricsOffsetY : 0) * scaleY;
+    const lyricsBottom = clamp(baseLyricsB + lyricsOffsetY, 0, Math.max(0, h - 80 * uiScale));
     const lyricsMaxW = isLandscape ? w * 0.42
       : (zoomed && !isSquare) ? w * 0.84
       : isSquare ? w * 0.78
@@ -1499,15 +1512,16 @@
 
     return {
       isSquare, isLandscape, isLargeTablet, compact, zoomed, profileKey, effectiveAnchor, tuning: t,
+      uiScale, seekTrackScale,
       discSize, centerX, centerY, alignBias, startPad, endPad,
       ctrlBottom, seekBottom, titleBottom, seekWidth, titleMaxW,
       baseTitleSp, baseArtistSp, titleScaleBase: t.titleScale,
-      deltaCtrl: profileClosedDelta.controlsOffsetY,
-      deltaSeek: profileClosedDelta.seekOffsetY,
-      deltaTitle: profileClosedDelta.titleOffsetY,
+      deltaCtrl: profileClosedDelta.controlsOffsetY * scaleY,
+      deltaSeek: profileClosedDelta.seekOffsetY * scaleY,
+      deltaTitle: profileClosedDelta.titleOffsetY * scaleY,
       deltaTitleScale: profileClosedDelta.titleScale,
       isLyricsLayoutOpen,
-      controlsScale: t.controlsScale,
+      controlsScale: clamp(t.controlsScale * controlsAutoScale, 0.55, 2.40),
       lyricsEnabled, lyricsAlpha, lyricsScale, lyricsLineGap, lyricsWeight,
       lyricsOffsetX, lyricsBottom, lyricsMaxW
     };
@@ -1573,9 +1587,10 @@
     const titleY = -cur.titleBottom + state.shiftY;
     titleLayer.style.transform = `translate3d(${titleX.toFixed(2)}px, ${titleY.toFixed(2)}px, 0)`;
 
-    // 2. 進度條（連續寬度＋水平／垂直彈簧位移）
+    // 2. 進度條（連續寬度＋粗細比例＋水平／垂直彈簧位移）
     const seekW = cur.seekWidth;
     seekBar.style.width = `${seekW.toFixed(2)}px`;
+    seekBar.style.setProperty('--seek-scale', (meta.seekTrackScale || 1).toFixed(3));
     const seekX = cur.startPad + (availW - seekW) * normBias + state.shiftX;
     const seekY = -cur.seekBottom + state.shiftY;
     seekLayer.style.transform = `translate3d(${seekX.toFixed(2)}px, ${seekY.toFixed(2)}px, 0)`;
@@ -1629,10 +1644,11 @@
     lyricsLayer.classList.toggle('text-shadow-on', state.bgConfig.enabled);
 
     const s = cur.lyricsScale;
-    const gap = meta.lyricsLineGap;
+    const uiS = clamp(meta.uiScale || 1, 0.72, 2.40);
+    const gap = meta.lyricsLineGap * uiS;
     const mainWeight = meta.lyricsWeight;
     const subWeight = clamp(mainWeight - 200, 200, 700);
-    const baseFontPx = 20 * s;
+    const baseFontPx = 20 * s * uiS;
     const originX = normBias * 100;
 
     const displayPosMs = state.isDraggingSeek
@@ -3476,8 +3492,8 @@
       saveTuning(pk, state.tunings[pk]);
     };
 
-    const sw = state.vw;
-    const sh = state.vh;
+    const sw = meta.isSquare ? 380 : (meta.isLandscape ? 900 : 412);
+    const sh = meta.isSquare ? 380 : (meta.isLandscape ? 412 : 900);
     const discMaxX = Math.max(160, sw * 0.60);
     const discMaxY = Math.max(180, sh * 0.65);
     const titleRangeY = Math.max(200, sh * 0.72);
@@ -4435,11 +4451,22 @@
     }
   }
 
+  function syncDefaultPanelDock(panelEl, dockBtnEl, isLayout) {
+    const isLandPanel = state.vw > state.vh && state.vw >= 500;
+    const defaultTop = !isLandPanel; // 豎屏預設至上，橫屏預設靠右
+    if (isLayout) state.layoutDockTop = defaultTop;
+    else state.appearanceDockTop = defaultTop;
+    panelEl.classList.toggle('dock-top', defaultTop);
+    panelEl.classList.toggle('dock-bottom', !defaultTop);
+    dockBtnEl.classList.toggle('docked-top', defaultTop);
+  }
+
   function openLayoutPanel() {
     stopBrightnessPreview();
     state.showAppearancePanel = false;
     appearancePanel.classList.add('hidden');
     state.showLayoutPanel = !state.showLayoutPanel;
+    if (state.showLayoutPanel) syncDefaultPanelDock(layoutPanel, layoutDockBtn, true);
     layoutPanel.classList.toggle('hidden', !state.showLayoutPanel);
     if (state.showLayoutPanel) renderLayoutPanel();
   }
@@ -4448,6 +4475,7 @@
     state.showLayoutPanel = false;
     layoutPanel.classList.add('hidden');
     state.showAppearancePanel = !state.showAppearancePanel;
+    if (state.showAppearancePanel) syncDefaultPanelDock(appearancePanel, appearanceDockBtn, false);
     appearancePanel.classList.toggle('hidden', !state.showAppearancePanel);
     if (state.showAppearancePanel) renderAppearancePanel();
     else stopBrightnessPreview();
