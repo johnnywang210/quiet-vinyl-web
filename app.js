@@ -577,7 +577,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v35';
+  const APP_VERSION = 'web-v36';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -1164,6 +1164,7 @@
       baseTitleSp: { v: 18, vel: 0 },
       baseArtistSp: { v: 12.5, vel: 0 },
       titleScaleBase: { v: 1, vel: 0 },
+      bottomShiftX: { v: 0, vel: 0 },
       initialized: false
     },
 
@@ -1189,6 +1190,7 @@
   const $ = (id) => document.getElementById(id);
   const canvas = $('stageCanvas');
   const ctx = canvas.getContext('2d');
+  const playerStage = $('playerStage');
   const titleLayer = $('titleLayer');
   const titleHitbox = $('titleHitbox');
   const titleInner = $('titleInner');
@@ -1273,28 +1275,30 @@
   // 7. 螢幕模式判斷與佈局計算（1:1 對齊 Android 版三態六組排版）
   // =========================================================================
   function computeLayoutTargets() {
-    const w = state.vw;
-    const h = state.vh;
-    const minSide = Math.min(w, h);
-    const maxSide = Math.max(w, h);
+    const realW = state.vw;
+    const realH = state.vh;
+    const minSide = Math.min(realW, realH);
+    const maxSide = Math.max(realW, realH);
     const aspect = maxSide / Math.max(minSide, 1);
 
     const isSquare = aspect < 1.22 && minSide < 520;
-    const isLandscape = !isSquare && w > h;
+    const isLandscape = !isSquare && realW > realH;
     const isLargeTablet = minSide >= 550;
-    const compact = isSquare || (isLandscape && h < 420);
+    const compact = isSquare || isLandscape;
     const zoomed = state.isZoomed;
 
-    // 以三星 S25 Ultra（直屏 412×900 / 橫屏 900×412 / 外屏 380×380）為基準，
-    // 面對不同尺寸手機、平板與電腦螢幕自動等比例縮放字體、間距、偏移與控制元件
+    // 全局單一等比畫布縮放（Canvas Scaler，與安卓 0.17.03 LocalDensity 完全一致）
     const refW = isSquare ? 380 : (isLandscape ? 900 : 412);
     const refH = isSquare ? 380 : (isLandscape ? 412 : 900);
-    const scaleX = clamp(w / refW, 0.65, 3.20);
-    const scaleY = clamp(h / refH, 0.65, 3.20);
-    const geomScale = Math.sqrt(scaleX * scaleY);
-    const uiScale = clamp(Math.min(geomScale, scaleX * 1.12, scaleY * 1.12), 0.72, 2.40);
-    const controlsAutoScale = clamp(1 + (uiScale - 1) * 0.55, 0.82, 1.75);
-    const seekTrackScale = clamp(1 + (uiScale - 1) * 0.45, 0.85, 1.65);
+    const rw = realW / refW;
+    const rh = realH / refH;
+    const stageScale = clamp(
+      isSquare ? Math.min(rw, rh) : (isLandscape ? (rh > rw ? Math.min(rh, rw * 1.10) : Math.min(rw, rh)) : Math.min(rw, rh)),
+      0.72,
+      2.40
+    );
+    const w = realW / stageScale;
+    const h = realH / stageScale;
 
     const profileKey = isSquare
       ? (zoomed ? 'square_zoomed' : 'square_classic')
@@ -1314,7 +1318,7 @@
             ? 'top_right'
             : 'right';
 
-    // --- A. 唱片尺寸與圓心 ---
+    // --- A. 唱片尺寸與圓心（在虛擬畫布內原生計算） ---
     let baseDiscSize;
     if (zoomed) {
       if (isLandscape) {
@@ -1322,14 +1326,14 @@
         else if (effectiveAnchor === 'left' || effectiveAnchor === 'right') baseDiscSize = Math.min(h * 1.38, w * 0.90);
         else baseDiscSize = Math.min(h * 1.42, w * 0.92);
       } else if (isSquare) {
-        baseDiscSize = minSide * 1.66;
+        baseDiscSize = Math.min(w, h) * 1.66;
       } else {
         baseDiscSize = Math.min(w * 1.64, h * 0.68);
       }
     } else {
-      if (isLandscape) baseDiscSize = Math.min(h * 0.80, w * 0.50);
-      else if (isSquare) baseDiscSize = minSide * 0.37;
-      else baseDiscSize = Math.min(w * 0.66, h * 0.34, 250 * uiScale);
+      if (isLandscape) baseDiscSize = Math.min(h * 0.80, w * 0.43);
+      else if (isSquare) baseDiscSize = Math.min(w, h) * 0.37;
+      else baseDiscSize = Math.min(w * 0.66, h * 0.34, 250);
     }
 
     let baseCenterX, baseCenterY;
@@ -1363,10 +1367,10 @@
     }
 
     const discSize = Math.max(48, baseDiscSize * t.discScale);
-    const centerX = baseCenterX + t.discOffsetX * scaleX;
-    const centerY = baseCenterY - t.discOffsetY * scaleY;
+    const centerX = baseCenterX + t.discOffsetX;
+    const centerY = baseCenterY - t.discOffsetY;
 
-    // --- B. 對齊與左右邊距（自動避開放大落點） ---
+    // --- B. 對齊與左右邊距（底部模式 +0 居中、左右平移不擠壓文字寬度） ---
     let alignBias = 0;
     if (zoomed) {
       if (effectiveAnchor === 'top_left' || effectiveAnchor === 'left') alignBias = 1;
@@ -1374,80 +1378,83 @@
       else alignBias = 0;
     }
 
-    const baseMargin = ((zoomed && isSquare) ? 16 : (zoomed ? 24 : 20)) * uiScale;
-    const scaledMarginOffsetX = t.marginOffsetX * scaleX;
+    const cornerMargin = isSquare ? 16 : (isLandscape ? 32 : 24);
+    const baseMargin = (zoomed && isSquare) ? 16 : (zoomed ? 24 : 20);
     let startPad, endPad;
     if (!zoomed) {
       if (isLandscape) {
-        startPad = clamp(w * 0.56 + scaledMarginOffsetX, 0, Math.max(0, w * 0.80));
-        endPad = clamp(28 * uiScale - scaledMarginOffsetX * 0.5, 8, Math.max(8, w * 0.35));
+        startPad = clamp(w * 0.56 + t.marginOffsetX, 0, Math.max(0, w * 0.80));
+        endPad = clamp(28 - t.marginOffsetX * 0.5, 8, Math.max(8, w * 0.35));
       } else {
-        const m = clamp(baseMargin + scaledMarginOffsetX, 0, Math.max(8, w * 0.42));
+        const m = clamp(baseMargin + t.marginOffsetX, 0, Math.max(8, w * 0.42));
         startPad = m;
         endPad = m;
       }
+    } else if (effectiveAnchor === 'bottom') {
+      startPad = 20;
+      endPad = 20;
     } else if (alignBias > 0.5) {
-      startPad = 16 * uiScale;
-      endPad = clamp((isLandscape ? 32 * uiScale : baseMargin) + scaledMarginOffsetX, 0, Math.max(8, w * 0.55));
+      startPad = 16;
+      endPad = clamp((effectiveAnchor === 'top_left' ? cornerMargin : (isLandscape ? 32 : baseMargin)) + t.marginOffsetX, 0, Math.max(8, w * 0.55));
     } else if (alignBias < -0.5) {
-      startPad = clamp((isLandscape ? 32 * uiScale : baseMargin) + scaledMarginOffsetX, 0, Math.max(8, w * 0.55));
-      endPad = 16 * uiScale;
+      startPad = clamp((effectiveAnchor === 'top_right' ? cornerMargin : (isLandscape ? 32 : baseMargin)) + t.marginOffsetX, 0, Math.max(8, w * 0.55));
+      endPad = 16;
     } else {
-      const m = clamp(20 * uiScale + scaledMarginOffsetX, 0, Math.max(8, w * 0.42));
+      const m = clamp(20 + t.marginOffsetX, 0, Math.max(8, w * 0.42));
       startPad = m;
       endPad = m;
     }
+    const bottomShiftX = (zoomed && effectiveAnchor === 'bottom')
+      ? clamp(t.marginOffsetX, -w * 0.42, w * 0.42)
+      : 0;
 
-    // --- C. 控制膠囊、進度條與歌名垂直位置（全數依 S25 Ultra 基準比例縮放） ---
-    const landClassicSeek = Math.max(76 * scaleY, h * 0.50 - 13 * scaleY);
-    const landZoomCtrl = clamp(h * 0.055, 18 * scaleY, 48 * scaleY);
-    const compactSpacing = isSquare || isLandscape;
+    // --- C. 控制膠囊、進度條與歌名垂直位置 ---
+    const landClassicSeek = Math.max(76, h * 0.50 - 13);
+    const isCornerAnchor = effectiveAnchor === 'top_left' || effectiveAnchor === 'top_right';
 
     let baseCtrlB, baseSeekB, baseTitleB, baseSeekW;
     if (!zoomed) {
       if (isLandscape) {
-        baseCtrlB = Math.max(12 * scaleY, landClassicSeek - 64 * scaleY);
+        baseCtrlB = Math.max(12, landClassicSeek - 64);
         baseSeekB = landClassicSeek;
-        baseTitleB = landClassicSeek + 40 * scaleY;
+        baseTitleB = landClassicSeek + 40;
         baseSeekW = w * 0.34;
       } else if (isSquare) {
         baseCtrlB = h * 0.205;
-        baseSeekB = h * 0.205 + 44 * scaleY;
-        baseTitleB = h * 0.205 + 72 * scaleY;
+        baseSeekB = h * 0.205 + 44;
+        baseTitleB = h * 0.205 + 72;
         baseSeekW = w * 0.68;
       } else {
-        baseCtrlB = 68 * scaleY;
-        baseSeekB = 126 * scaleY;
+        baseCtrlB = 68;
+        baseSeekB = 126;
         baseTitleB = h * 0.34;
         baseSeekW = w * 0.72;
       }
     } else if (effectiveAnchor === 'bottom') {
-      const topCtrlBase = clamp(h * (isLandscape ? 0.58 : 0.60), 110 * scaleY, Math.max(110 * scaleY, h - 180 * scaleY));
+      const topCtrlBase = clamp(h * (isLandscape ? 0.58 : 0.60), 110, Math.max(110, h - 180));
       baseCtrlB = topCtrlBase;
-      baseSeekB = topCtrlBase + (compactSpacing ? 48 : 58) * scaleY;
-      baseTitleB = topCtrlBase + (compactSpacing ? 80 : 96) * scaleY;
+      baseSeekB = topCtrlBase + (compact ? 48 : 58);
+      baseTitleB = topCtrlBase + (compact ? 80 : 96);
       baseSeekW = isLandscape ? w * 0.40 : w * 0.70;
+    } else if (isCornerAnchor) {
+      baseCtrlB = cornerMargin;
+      baseSeekB = cornerMargin + (compact ? 44 : 56);
+      baseTitleB = cornerMargin + (compact ? 74 : 92);
+      baseSeekW = isLandscape ? w * 0.30 : (isSquare ? w * 0.45 : w * 0.54);
     } else if (isLandscape) {
-      if (effectiveAnchor === 'left' || effectiveAnchor === 'right') {
-        baseCtrlB = Math.max(12 * scaleY, landClassicSeek - 64 * scaleY);
-        baseSeekB = landClassicSeek;
-        baseTitleB = landClassicSeek + 40 * scaleY;
-        baseSeekW = w * 0.34;
-      } else {
-        baseCtrlB = landZoomCtrl;
-        baseSeekB = landZoomCtrl + 48 * scaleY;
-        baseTitleB = landZoomCtrl + 80 * scaleY;
-        baseSeekW = w * 0.30;
-      }
+      baseCtrlB = Math.max(12, landClassicSeek - 64);
+      baseSeekB = landClassicSeek;
+      baseTitleB = landClassicSeek + 40;
+      baseSeekW = w * 0.34;
     } else if (isSquare) {
-      baseCtrlB = 14 * scaleY;
-      baseSeekB = 58 * scaleY;
-      baseTitleB = 86 * scaleY;
+      baseCtrlB = 14;
+      baseSeekB = 58;
+      baseTitleB = 86;
       baseSeekW = w * 0.45;
     } else {
-      baseCtrlB = 56 * scaleY;
-      baseSeekB = 114 * scaleY;
-      baseTitleB = (effectiveAnchor === 'top_left' || effectiveAnchor === 'top_right') ? 164 * scaleY : h * 0.68;
+      baseCtrlB = 56;
+      baseSeekB = 114;
+      baseTitleB = h * 0.68;
       baseSeekW = w * 0.54;
     }
 
@@ -1456,9 +1463,9 @@
     const isLyricsLayoutOpen = lyricsEnabledNow && hasActiveLyricsNow;
     const profileClosedDelta = lyricsClosedDeltaFor(profileKey, rawAnchor);
 
-    const ctrlBottom = baseCtrlB + t.controlsOffsetY * scaleY;
-    const seekBottom = baseSeekB + t.seekOffsetY * scaleY;
-    const titleBottom = baseTitleB + t.titleOffsetY * scaleY;
+    const ctrlBottom = baseCtrlB + t.controlsOffsetY;
+    const seekBottom = baseSeekB + t.seekOffsetY;
+    const titleBottom = baseTitleB + t.titleOffsetY;
     const seekWidth = clamp(baseSeekW * t.seekWidthScale, 48, Math.max(48, w - 16));
 
     const titleMaxW = (zoomed && effectiveAnchor === 'bottom') ? (isLandscape ? w * 0.60 : w * 0.88)
@@ -1468,33 +1475,31 @@
       : zoomed ? w * 0.72
       : w * 0.90;
 
-    // 以 S25 Ultra 基準字級乘上 uiScale，平板與電腦螢幕平滑等比放大
-    const baseTitleSp = ((isLandscape && !zoomed) ? 21
+    const baseTitleSp = (isLandscape && !zoomed) ? 21
       : (isLandscape && zoomed) ? 19
       : (zoomed && isSquare) ? 20
       : isSquare ? 17
       : zoomed ? 22
-      : 18) * uiScale;
+      : 18;
 
-    const baseArtistSp = (isLandscape ? 13
-      : zoomed ? 13.5 : 12.5) * uiScale;
+    const baseArtistSp = isLandscape ? 13
+      : zoomed ? 13.5 : 12.5;
 
-    const isCornerAnchor = effectiveAnchor === 'top_left' || effectiveAnchor === 'top_right';
     let baseLyricsB;
     if (!zoomed) {
-      if (isLandscape) baseLyricsB = landClassicSeek + 108 * scaleY;
-      else if (isSquare) baseLyricsB = h * 0.205 + 124 * scaleY;
-      else baseLyricsB = baseSeekB + 56 * scaleY;
+      if (isLandscape) baseLyricsB = landClassicSeek + 108;
+      else if (isSquare) baseLyricsB = h * 0.205 + 124;
+      else baseLyricsB = baseSeekB + 56;
     } else if (effectiveAnchor === 'bottom') {
-      baseLyricsB = baseTitleB + 78 * scaleY;
+      baseLyricsB = baseTitleB + 78;
     } else if (isCornerAnchor) {
-      baseLyricsB = baseTitleB + 72 * scaleY;
+      baseLyricsB = baseTitleB + 72;
     } else if (isLandscape) {
-      baseLyricsB = landClassicSeek + 108 * scaleY;
+      baseLyricsB = landClassicSeek + 108;
     } else if (isSquare) {
-      baseLyricsB = 136 * scaleY;
+      baseLyricsB = 136;
     } else {
-      baseLyricsB = baseSeekB + 64 * scaleY;
+      baseLyricsB = baseSeekB + 64;
     }
 
     const lyricsEnabled = t.lyricsEnabled !== false;
@@ -1502,9 +1507,9 @@
     const lyricsScale = clamp(typeof t.lyricsScale === 'number' ? t.lyricsScale : 1, 0.6, 1.6);
     const lyricsLineGap = clamp(typeof t.lyricsLineGap === 'number' ? t.lyricsLineGap : 10, 0, 36);
     const lyricsWeight = clamp(typeof t.lyricsWeight === 'number' ? Math.round(t.lyricsWeight) : 700, 300, 900);
-    const lyricsOffsetX = (typeof t.lyricsOffsetX === 'number' ? t.lyricsOffsetX : 0) * scaleX;
-    const lyricsOffsetY = (typeof t.lyricsOffsetY === 'number' ? t.lyricsOffsetY : 0) * scaleY;
-    const lyricsBottom = clamp(baseLyricsB + lyricsOffsetY, 0, Math.max(0, h - 80 * uiScale));
+    const lyricsOffsetX = typeof t.lyricsOffsetX === 'number' ? t.lyricsOffsetX : 0;
+    const lyricsOffsetY = typeof t.lyricsOffsetY === 'number' ? t.lyricsOffsetY : 0;
+    const lyricsBottom = clamp(baseLyricsB + lyricsOffsetY, 0, Math.max(0, h - 80));
     const lyricsMaxW = isLandscape ? w * 0.42
       : (zoomed && !isSquare) ? w * 0.84
       : isSquare ? w * 0.78
@@ -1512,22 +1517,28 @@
 
     return {
       isSquare, isLandscape, isLargeTablet, compact, zoomed, profileKey, effectiveAnchor, tuning: t,
-      uiScale, seekTrackScale,
+      stageScale, stageW: w, stageH: h,
+      baseCtrlB, baseSeekB, baseTitleB, baseLyricsB, bottomShiftX,
       discSize, centerX, centerY, alignBias, startPad, endPad,
       ctrlBottom, seekBottom, titleBottom, seekWidth, titleMaxW,
       baseTitleSp, baseArtistSp, titleScaleBase: t.titleScale,
-      deltaCtrl: profileClosedDelta.controlsOffsetY * scaleY,
-      deltaSeek: profileClosedDelta.seekOffsetY * scaleY,
-      deltaTitle: profileClosedDelta.titleOffsetY * scaleY,
+      deltaCtrl: profileClosedDelta.controlsOffsetY,
+      deltaSeek: profileClosedDelta.seekOffsetY,
+      deltaTitle: profileClosedDelta.titleOffsetY,
       deltaTitleScale: profileClosedDelta.titleScale,
       isLyricsLayoutOpen,
-      controlsScale: clamp(t.controlsScale * controlsAutoScale, 0.55, 2.40),
+      controlsScale: t.controlsScale,
       lyricsEnabled, lyricsAlpha, lyricsScale, lyricsLineGap, lyricsWeight,
       lyricsOffsetX, lyricsBottom, lyricsMaxW
     };
   }
 
   function applyDomLayout(meta) {
+    if (playerStage) {
+      playerStage.style.width = `${meta.stageW.toFixed(2)}px`;
+      playerStage.style.height = `${meta.stageH.toFixed(2)}px`;
+      playerStage.style.transform = `scale(${meta.stageScale.toFixed(4)})`;
+    }
     const sp = state.spring;
     const openP = clamp(sp.initialized ? sp.lyricsOpen.v : (meta.isLyricsLayoutOpen ? 1 : 0), 0, 1);
     const closedFactor = 1 - openP;
@@ -1535,6 +1546,7 @@
       alignBias: sp.alignBias.v,
       startPad: sp.startPad.v,
       endPad: sp.endPad.v,
+      bottomShiftX: sp.bottomShiftX.v,
       titleBottom: sp.titleBottom.v,
       titleMaxW: sp.titleMaxW.v,
       baseTitleSp: sp.baseTitleSp.v,
@@ -1558,15 +1570,15 @@
     const cur = {
       ...baseCur,
       lyricsOpenP: openP,
-      titleBottom: clamp(baseCur.titleBottom + baseCur.deltaTitle * closedFactor, 4, Math.max(4, state.vh - 54)),
-      seekBottom: clamp(baseCur.seekBottom + baseCur.deltaSeek * closedFactor, 0, Math.max(0, state.vh - 26)),
-      ctrlBottom: clamp(baseCur.ctrlBottom + baseCur.deltaCtrl * closedFactor, 0, Math.max(0, state.vh - 52)),
+      titleBottom: clamp(baseCur.titleBottom + baseCur.deltaTitle * closedFactor, 4, Math.max(4, meta.stageH - 54)),
+      seekBottom: clamp(baseCur.seekBottom + baseCur.deltaSeek * closedFactor, 0, Math.max(0, meta.stageH - 26)),
+      ctrlBottom: clamp(baseCur.ctrlBottom + baseCur.deltaCtrl * closedFactor, 0, Math.max(0, meta.stageH - 52)),
       titleSp: baseCur.baseTitleSp * effScale,
       artistSp: baseCur.baseArtistSp * effScale
     };
 
     const normBias = clamp((cur.alignBias + 1) / 2, 0, 1);
-    const availW = Math.max(0, state.vw - cur.startPad - cur.endPad);
+    const availW = Math.max(0, meta.stageW - cur.startPad - cur.endPad);
     const justify = cur.alignBias < -0.35 ? 'flex-start' : cur.alignBias > 0.35 ? 'flex-end' : 'center';
     const textAlign = cur.alignBias < -0.35 ? 'left' : cur.alignBias > 0.35 ? 'right' : 'center';
     const alignItems = cur.alignBias < -0.35 ? 'flex-start' : cur.alignBias > 0.35 ? 'flex-end' : 'center';
@@ -1583,15 +1595,14 @@
     titleLayer.classList.toggle('text-shadow-on', state.bgConfig.enabled);
 
     const titleW = titleHitbox.offsetWidth || Math.min(cur.titleMaxW, availW);
-    const titleX = cur.startPad + (availW - titleW) * normBias + state.shiftX;
+    const titleX = cur.startPad + (availW - titleW) * normBias + state.shiftX + (cur.bottomShiftX || 0);
     const titleY = -cur.titleBottom + state.shiftY;
     titleLayer.style.transform = `translate3d(${titleX.toFixed(2)}px, ${titleY.toFixed(2)}px, 0)`;
 
     // 2. 進度條（連續寬度＋粗細比例＋水平／垂直彈簧位移）
     const seekW = cur.seekWidth;
     seekBar.style.width = `${seekW.toFixed(2)}px`;
-    seekBar.style.setProperty('--seek-scale', (meta.seekTrackScale || 1).toFixed(3));
-    const seekX = cur.startPad + (availW - seekW) * normBias + state.shiftX;
+    const seekX = cur.startPad + (availW - seekW) * normBias + state.shiftX + (cur.bottomShiftX || 0);
     const seekY = -cur.seekBottom + state.shiftY;
     seekLayer.style.transform = `translate3d(${seekX.toFixed(2)}px, ${seekY.toFixed(2)}px, 0)`;
 
@@ -1601,7 +1612,7 @@
     controlsScaleWrap.style.transformOrigin = '0% 50%';
     controlsScaleWrap.style.transform = `scale(${cur.controlsScale.toFixed(4)})`;
     const ctrlVisualW = (controlsCapsule.offsetWidth || 156) * cur.controlsScale;
-    const ctrlX = cur.startPad + (availW - ctrlVisualW) * normBias + state.shiftX;
+    const ctrlX = cur.startPad + (availW - ctrlVisualW) * normBias + state.shiftX + (cur.bottomShiftX || 0);
     const ctrlY = -cur.ctrlBottom + state.shiftY;
     controlsLayer.style.transform = `translate3d(${ctrlX.toFixed(2)}px, ${ctrlY.toFixed(2)}px, 0)`;
 
@@ -1634,7 +1645,7 @@
     lyricsStage.style.maxWidth = `${stageW.toFixed(1)}px`;
 
     const glideOffset = (1 - openP) * 20;
-    const lyricsX = cur.startPad + (availW - stageW) * normBias + state.shiftX + cur.lyricsOffsetX;
+    const lyricsX = cur.startPad + (availW - stageW) * normBias + state.shiftX + (cur.bottomShiftX || 0) + cur.lyricsOffsetX;
     const lyricsY = -cur.lyricsBottom + state.shiftY + glideOffset;
     lyricsLayer.style.visibility = 'visible';
     lyricsLayer.style.opacity = visibleAlpha.toFixed(3);
@@ -1644,11 +1655,10 @@
     lyricsLayer.classList.toggle('text-shadow-on', state.bgConfig.enabled);
 
     const s = cur.lyricsScale;
-    const uiS = clamp(meta.uiScale || 1, 0.72, 2.40);
-    const gap = meta.lyricsLineGap * uiS;
+    const gap = meta.lyricsLineGap;
     const mainWeight = meta.lyricsWeight;
     const subWeight = clamp(mainWeight - 200, 200, 700);
-    const baseFontPx = 20 * s * uiS;
+    const baseFontPx = 20 * s;
     const originX = normBias * 100;
 
     const displayPosMs = state.isDraggingSeek
@@ -2907,6 +2917,7 @@
       sp.alignBias.v = meta.alignBias;
       sp.startPad.v = meta.startPad;
       sp.endPad.v = meta.endPad;
+      sp.bottomShiftX.v = meta.bottomShiftX;
       sp.titleBottom.v = meta.titleBottom;
       sp.titleMaxW.v = meta.titleMaxW;
       sp.baseTitleSp.v = meta.baseTitleSp;
@@ -2939,6 +2950,7 @@
       stepSpring(sp.alignBias, meta.alignBias, stiff, damp, dt, 0.0005);
       stepSpring(sp.startPad, meta.startPad, stiff, damp, dt);
       stepSpring(sp.endPad, meta.endPad, stiff, damp, dt);
+      stepSpring(sp.bottomShiftX, meta.bottomShiftX, stiff, damp, dt);
       stepSpring(sp.titleBottom, meta.titleBottom, stiff, damp, dt);
       stepSpring(sp.titleMaxW, meta.titleMaxW, stiff, damp, dt);
       stepSpring(sp.baseTitleSp, meta.baseTitleSp, stiff, damp, dt);
@@ -2981,6 +2993,8 @@
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     drawBackground(state.themeCurr, dt);
 
+    ctx.save();
+    ctx.scale(meta.stageScale, meta.stageScale);
     const baseCX = sp.centerX.v + state.shiftX;
     const baseCY = sp.centerY.v + state.shiftY;
     const discSize = sp.discSize.v;
@@ -2993,11 +3007,11 @@
     let outX = baseCX, outY = baseCY, inX = baseCX, inY = baseCY;
     if (state.outgoingTrack) {
       if (meta.zoomed && meta.effectiveAnchor === 'bottom') {
-        const travelX = state.vw * 0.5 + halfDisc + 24;
+        const travelX = meta.stageW * 0.5 + halfDisc + 24;
         outX = baseCX - state.activeSlideDir * travelX * outT;
         inX = baseCX + state.activeSlideDir * travelX * (1 - inT);
       } else if (meta.isLandscape || (meta.zoomed && (meta.effectiveAnchor === 'top_left' || meta.effectiveAnchor === 'left'))) {
-        const offBottomY = state.vh + halfDisc;
+        const offBottomY = meta.stageH + halfDisc;
         const offTopY = -halfDisc;
         if (state.activeSlideDir >= 0) {
           outY = baseCY + (offBottomY - baseCY) * outT;
@@ -3007,7 +3021,7 @@
           inY = offBottomY + (baseCY - offBottomY) * inT;
         }
       } else if (meta.zoomed && meta.effectiveAnchor === 'top_right') {
-        const offBLX = -halfDisc, offBLY = state.vh + halfDisc;
+        const offBLX = -halfDisc, offBLY = meta.stageH + halfDisc;
         const offTRX = baseCX + halfDisc * 1.05, offTRY = baseCY - halfDisc * 1.05;
         if (state.activeSlideDir >= 0) {
           outX = baseCX + (offBLX - baseCX) * outT;
@@ -3030,7 +3044,7 @@
           inX = offLX + (baseCX - offLX) * inT;
         }
       } else {
-        const travelX = state.vw * 0.5 + halfDisc + 24;
+        const travelX = meta.stageW * 0.5 + halfDisc + 24;
         outX = baseCX - state.activeSlideDir * travelX * outT;
         inX = baseCX + state.activeSlideDir * travelX * (1 - inT);
       }
@@ -3048,6 +3062,7 @@
     if (meta.tuning.tonearmEnabled) {
       drawTonearm(baseCX, baseCY, discSize, sp.armAnchor.v, sp.armScale.v, sp.armSwing.v, isEngaged, state.themeCurr);
     }
+    ctx.restore();
 
     requestAnimationFrame(tick);
   }
@@ -3492,16 +3507,27 @@
       saveTuning(pk, state.tunings[pk]);
     };
 
-    const sw = meta.isSquare ? 380 : (meta.isLandscape ? 900 : 412);
-    const sh = meta.isSquare ? 380 : (meta.isLandscape ? 412 : 900);
+    const sw = Math.max(240, meta.stageW || state.vw);
+    const sh = Math.max(240, meta.stageH || state.vh);
+    const isBottomAnchor = meta.zoomed && meta.effectiveAnchor === 'bottom';
+    const rawAnchorId = t.zoomAnchor || 'auto';
+    const activeClosedDelta = (t.lyricsEnabled !== false)
+      ? { titleOffsetY: 0, seekOffsetY: 0, controlsOffsetY: 0 }
+      : lyricsClosedDeltaFor(pk, rawAnchorId);
+    const effCtrlB = meta.baseCtrlB + activeClosedDelta.controlsOffsetY;
+    const effSeekB = meta.baseSeekB + activeClosedDelta.seekOffsetY;
+    const effTitleB = meta.baseTitleB + activeClosedDelta.titleOffsetY;
+
     const discMaxX = Math.max(160, sw * 0.60);
     const discMaxY = Math.max(180, sh * 0.65);
-    const titleRangeY = Math.max(200, sh * 0.72);
-    const seekMinY = -Math.max(180, sh * 0.68);
-    const seekMaxY = Math.max(180, sh * 0.68);
-    const ctrlMinY = -Math.max(180, sh * 0.68);
-    const ctrlMaxY = Math.max(180, sh * 0.68);
-    const marginMaxX = Math.max(60, sw * 0.42);
+    const titleMinY = Math.min(4 - effTitleB, t.titleOffsetY);
+    const titleMaxY = Math.max(Math.max(4, sh - 54) - effTitleB, t.titleOffsetY, titleMinY + 20);
+    const seekMinY = Math.min(0 - effSeekB, t.seekOffsetY);
+    const seekMaxY = Math.max(Math.max(0, sh - 26) - effSeekB, t.seekOffsetY, seekMinY + 20);
+    const ctrlMinY = Math.min(0 - effCtrlB, t.controlsOffsetY);
+    const ctrlMaxY = Math.max(Math.max(0, sh - 52) - effCtrlB, t.controlsOffsetY, ctrlMinY + 20);
+    const marginMinX = isBottomAnchor ? -Math.max(120, sw * 0.42) : -20;
+    const marginMaxX = Math.max(isBottomAnchor ? 120 : 60, sw * 0.42);
 
     layoutControlsBody.innerHTML = '';
     if (state.layoutCategory === 0) {
@@ -3562,9 +3588,9 @@
       );
     } else if (state.layoutCategory === 2) {
       layoutControlsBody.append(
-        createExpressiveSlider({ label: '上下', value: t.titleOffsetY, min: -titleRangeY, max: titleRangeY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ titleOffsetY: v }) }),
+        createExpressiveSlider({ label: '上下', value: t.titleOffsetY, min: titleMinY, max: titleMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ titleOffsetY: v }) }),
         createExpressiveSlider({ label: '大小', value: t.titleScale, min: 0.55, max: 1.8, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ titleScale: v }) }),
-        createExpressiveSlider({ label: '邊距', value: t.marginOffsetX, min: -20, max: marginMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ marginOffsetX: v }) })
+        createExpressiveSlider({ label: '邊距', value: t.marginOffsetX, min: marginMinX, max: marginMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ marginOffsetX: v }) })
       );
     } else if (state.layoutCategory === 3) {
       const seekHdr = document.createElement('div');
@@ -3598,7 +3624,8 @@
       const lyricsOffsetX = typeof t.lyricsOffsetX === 'number' ? t.lyricsOffsetX : 0;
       const lyricsOffsetY = typeof t.lyricsOffsetY === 'number' ? t.lyricsOffsetY : 0;
       const lyricsMaxX = Math.max(90, sw * 0.48);
-      const lyricsRangeY = Math.max(200, sh * 0.72);
+      const lyricsMinY = Math.min(0 - meta.baseLyricsB, lyricsOffsetY);
+      const lyricsMaxY = Math.max(Math.max(0, sh - 80) - meta.baseLyricsB, lyricsOffsetY, lyricsMinY + 20);
 
       layoutControlsBody.append(
         createToggleRow('顯示同步歌詞', lyricsEnabled, (val) => { update({ lyricsEnabled: val }); renderLayoutPanel(); })
@@ -3610,7 +3637,7 @@
           createExpressiveSlider({ label: '間距', value: lyricsLineGap, min: 0, max: 36, format: (v) => `${Math.round(v)}px`, onChange: (v) => update({ lyricsLineGap: Math.round(v) }) }),
           createExpressiveSlider({ label: '粗細', value: lyricsWeight, min: 300, max: 900, format: (v) => `${Math.round(v)}`, onChange: (v) => update({ lyricsWeight: Math.round(v) }) }),
           createExpressiveSlider({ label: '左右', value: lyricsOffsetX, min: -lyricsMaxX, max: lyricsMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ lyricsOffsetX: v }) }),
-          createExpressiveSlider({ label: '上下', value: lyricsOffsetY, min: -lyricsRangeY, max: lyricsRangeY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ lyricsOffsetY: v }) })
+          createExpressiveSlider({ label: '上下', value: lyricsOffsetY, min: lyricsMinY, max: lyricsMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ lyricsOffsetY: v }) })
         );
       }
     } else {
@@ -4607,14 +4634,20 @@
       activePointerId = null;
     };
 
+    const toStagePt = (ev) => {
+      const sc = (state.layoutMeta && state.layoutMeta.stageScale) || 1;
+      return { x: ev.clientX / sc, y: ev.clientY / sc };
+    };
+
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button === 2) return;
       if (activePointerId !== null) return;
       registerTouch();
 
+      const pt = toStagePt(e);
       activePointerId = e.pointerId;
-      startX = e.clientX;
-      startY = e.clientY;
+      startX = pt.x;
+      startY = pt.y;
       longPressFired = false;
       dragMode = null;
 
@@ -4628,11 +4661,11 @@
       const displayRatio = state.isDraggingSeek ? state.dragProgressRatio : state.progressRatio;
 
       downHitArm = meta.tuning.tonearmEnabled && isPointOnTonearm(
-        e.clientX, e.clientY, baseCX, baseCY, discSize,
+        pt.x, pt.y, baseCX, baseCY, discSize,
         state.spring.armAnchor.v, state.spring.armScale.v,
         displayRatio, isEngaged, 34, state.spring.armSwing.v
       );
-      downHitDisc = Math.hypot(e.clientX - baseCX, e.clientY - baseCY) <= radius * 1.08;
+      downHitDisc = Math.hypot(pt.x - baseCX, pt.y - baseCY) <= radius * 1.08;
 
       cancelLongPress();
       longPressTimer = setTimeout(() => {
@@ -4647,12 +4680,13 @@
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerId !== activePointerId || longPressFired) return;
 
+      const pt = toStagePt(e);
       const baseCX = state.spring.centerX.v + state.shiftX;
       const baseCY = state.spring.centerY.v + state.shiftY;
       const discSize = state.spring.discSize.v;
 
       if (dragMode === null) {
-        const moveDist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        const moveDist = Math.hypot(pt.x - startX, pt.y - startY);
         if (moveDist <= 12) return;
 
         cancelLongPress();
@@ -4671,7 +4705,7 @@
           state.wasPlayingBeforeSeek = state.track.isPlaying;
           state.isDraggingSeek = true;
           const initRatio = computeTonearmProgressFromPoint(
-            e.clientX, e.clientY, baseCX, baseCY, discSize, state.spring.armAnchor.v
+            pt.x, pt.y, baseCX, baseCY, discSize, state.spring.armAnchor.v
           );
           state.dragProgressRatio = initRatio !== null ? initRatio : state.progressRatio;
           lastScrubBucket = Math.floor(state.dragProgressRatio * 20);
@@ -4688,7 +4722,7 @@
           state.wasPlayingBeforeSeek = state.track.isPlaying;
           state.isDraggingSeek = true;
           state.dragProgressRatio = state.progressRatio;
-          lastScrubAngle = Math.atan2(e.clientY - baseCY, e.clientX - baseCX);
+          lastScrubAngle = Math.atan2(pt.y - baseCY, pt.x - baseCX);
           lastScrubBucket = Math.floor((state.dragProgressRatio * Math.max(1, state.track.durationMs)) / 5000);
           lastHapticPerf = performance.now();
           seekBar.classList.add('dragging');
@@ -4703,7 +4737,7 @@
 
       if (dragMode === 'tonearm') {
         const pRatio = computeTonearmProgressFromPoint(
-          e.clientX, e.clientY, baseCX, baseCY, discSize, state.spring.armAnchor.v
+          pt.x, pt.y, baseCX, baseCY, discSize, state.spring.armAnchor.v
         );
         if (pRatio !== null) {
           state.dragProgressRatio = pRatio;
@@ -4716,9 +4750,9 @@
           }
         }
       } else if (dragMode === 'disc') {
-        const dist = Math.hypot(e.clientX - baseCX, e.clientY - baseCY);
+        const dist = Math.hypot(pt.x - baseCX, pt.y - baseCY);
         if (dist < 16) return;
-        const ang = Math.atan2(e.clientY - baseCY, e.clientX - baseCX);
+        const ang = Math.atan2(pt.y - baseCY, pt.x - baseCX);
         let dRad = ang - lastScrubAngle;
         if (dRad > Math.PI) dRad -= Math.PI * 2;
         if (dRad < -Math.PI) dRad += Math.PI * 2;
@@ -4757,16 +4791,18 @@
       if (longPressFired) { longPressFired = false; return; }
       endCanvasInteraction(false);
       registerTouch();
-      handleCanvasGesture(e.clientX, e.clientY);
+      const pt = toStagePt(e);
+      handleCanvasGesture(pt.x, pt.y);
     });
 
     canvas.addEventListener('dblclick', (e) => {
       if (performance.now() - lastScrubEndPerf < 450) return;
       registerTouch();
+      const pt = toStagePt(e);
       const baseCX = state.spring.centerX.v + state.shiftX;
       const baseCY = state.spring.centerY.v + state.shiftY;
       const hitR = state.spring.discSize.v * 0.58;
-      if (Math.hypot(e.clientX - baseCX, e.clientY - baseCY) <= hitR) {
+      if (Math.hypot(pt.x - baseCX, pt.y - baseCY) <= hitR) {
         state.isZoomed = !state.isZoomed;
       state.zoomSpringUntil = performance.now() + 750;
         localStorage.setItem('qv_zoomed', state.isZoomed ? '1' : '0');

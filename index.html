@@ -19,6 +19,8 @@
     <!-- 主畫布：背景毛玻璃 + 黑膠旋轉 + 1:1 消光極簡唱臂 -->
     <canvas id="stageCanvas"></canvas>
 
+    <!-- 播放器單一等比縮放舞台（與安卓 LocalDensity 1:1 同步） -->
+    <div id="playerStage">
     <!-- 歌名與歌手層（長按／右鍵開啟排版工作台） -->
     <div id="titleLayer" class="ui-layer">
       <div id="titleHitbox" class="title-hitbox">
@@ -77,6 +79,8 @@
           </button>
         </div>
       </div>
+    </div>
+
     </div>
 
     <!-- 統一防燒屏調暗遮罩（單層覆蓋全畫面，確保唱片與封面永不分層） -->
