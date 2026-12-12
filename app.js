@@ -481,15 +481,15 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v26';
+  const APP_VERSION = 'web-v27';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
     isPreview: true,
     lines: [
-      { timeMs: 0, text: '唱針輕落，時間開始慢轉' },
-      { timeMs: 3000, text: '在黑膠微光裡，靜靜聽見旋律的形狀' },
-      { timeMs: 6000, text: '每一圈旋轉，都留住此刻的餘溫' },
+      { timeMs: 0, text: 'Never gonna give you up' },
+      { timeMs: 3000, text: 'Never gonna let you down' },
+      { timeMs: 6000, text: 'Never gonna run around and desert you' },
       { timeMs: 9000, text: APP_VERSION }
     ]
   };
