@@ -571,12 +571,41 @@ html, body {
 }
 
 .slider-label {
-  width: 42px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--soft);
-  opacity: 0.9;
+  width: 28px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  color: color-mix(in srgb, var(--soft) 86%, transparent);
   flex-shrink: 0;
+}
+
+.slider-label svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.slider-row.is-scrubbing .slider-label {
+  color: var(--soft);
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.55));
+}
+
+.controls-group-header {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+  color: var(--accent);
+}
+
+.controls-group-header.second-group {
+  margin-top: 6px;
+}
+
+.controls-group-header svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
 .slider-track-area {
@@ -629,33 +658,99 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .num-modal-card {
   width: 100%;
-  max-width: 296px;
-  background: color-mix(in srgb, var(--surface) 97%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-  border-radius: 24px;
-  padding: 18px 18px 14px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  max-width: 320px;
+  background: color-mix(in srgb, var(--surface) 98%, transparent);
+  border: none;
+  border-radius: 28px;
+  padding: 18px 20px;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.num-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
 
+.num-modal-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.num-modal-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  background: var(--track-bg);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.num-modal-badge svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.num-modal-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
 .num-modal-title {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--soft);
+  line-height: 1.25;
 }
 
 .num-modal-hint {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--muted);
+  line-height: 1.3;
+}
+
+.num-modal-paste-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 14px;
+  background: var(--track-bg);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--spring), background-color 0.2s ease;
+}
+
+.num-modal-paste-btn:active {
+  transform: scale(0.9);
+}
+
+.num-modal-paste-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
 .num-modal-input-row {
@@ -669,10 +764,15 @@ html, body {
   display: flex;
   align-items: center;
   background: var(--track-bg);
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-  border-radius: 14px;
-  padding: 0 12px;
-  height: 42px;
+  border: none;
+  border-radius: 18px;
+  padding: 0 14px;
+  height: 46px;
+  transition: background-color 0.18s ease;
+}
+
+.num-modal-input-wrap:focus-within {
+  background: color-mix(in srgb, var(--track-bg) 82%, var(--accent) 18%);
 }
 
 .num-modal-input {
@@ -683,29 +783,63 @@ html, body {
   border: none;
   outline: none;
   color: var(--soft);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.num-modal-textarea {
+  width: 100%;
+  min-height: 92px;
+  max-height: 136px;
+  resize: none;
+  background: var(--track-bg);
+  border: none;
+  border-radius: 18px;
+  padding: 12px 14px;
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.45;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: background-color 0.18s ease;
+}
+
+.num-modal-textarea:focus {
+  background: color-mix(in srgb, var(--track-bg) 85%, var(--accent) 15%);
+}
+
+.num-modal-textarea::placeholder {
+  color: color-mix(in srgb, var(--muted) 68%, transparent);
 }
 
 .num-modal-unit {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
-  margin-left: 4px;
+  margin-left: 6px;
 }
 
 .num-modal-sign-btn {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border: none;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--track-bg);
   color: var(--accent);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
+  transition: transform 0.2s var(--spring);
+}
+
+.num-modal-sign-btn:active {
+  transform: scale(0.9);
 }
 
 .num-modal-steps {
@@ -715,36 +849,55 @@ html, body {
 
 .num-modal-step-btn {
   flex: 1;
-  height: 34px;
+  height: 38px;
   border: none;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--track-bg);
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.2s var(--spring), background-color 0.18s ease;
 }
 
-.num-modal-actions {
+.num-modal-step-btn:active {
+  transform: scale(0.93);
+}
+
+.num-modal-icon-actions {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
   margin-top: 2px;
 }
 
-.num-modal-btn {
+.num-modal-icon-btn {
+  flex: 1 1 0%;
+  height: 44px;
   border: none;
-  background: transparent;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+  border-radius: 22px;
+  background: var(--track-bg);
+  color: color-mix(in srgb, var(--soft) 78%, var(--muted));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: transform 0.22s var(--spring), background-color 0.18s ease;
 }
 
-.num-modal-btn.primary {
-  color: var(--accent);
+.num-modal-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.num-modal-icon-btn.primary {
+  flex: 1.35 1 0%;
+  background: var(--accent);
+  color: #000000;
+}
+
+.num-modal-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 /* 配色色票 4x2 */
@@ -881,7 +1034,7 @@ html, body {
 .setup-field input {
   width: 100%;
   background: var(--track-bg);
-  border: 1.5px solid transparent;
+  border: none;
   border-radius: 14px;
   padding: 11px 13px;
   color: var(--soft);
@@ -893,7 +1046,7 @@ html, body {
 }
 
 .setup-field input:focus {
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--track-bg) 85%, var(--accent) 15%);
 }
 
 .setup-uri-box {
@@ -1006,14 +1159,30 @@ html, body {
   margin-bottom: 4px;
 }
 
-.anchor-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.anchor-rows {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 
-.anchor-grid .m3-chip {
-  padding: 5px 8px;
+.anchor-expressive-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+}
+
+.anchor-expressive-row .expressive-tab {
+  border-radius: 13px;
+}
+
+.anchor-expressive-row .expressive-tab.selected {
+  border-radius: 20px;
+}
+
+.anchor-expressive-row .tab-glyph {
+  width: 18px;
+  height: 18px;
 }
 
 /* Material 3 Expressive 形變圖標分頁列（同小組件設定面板選中擴展＋膠囊形變） */
@@ -1196,9 +1365,9 @@ html, body {
 .deadwax-input {
   width: 100%;
   background: var(--track-bg);
-  border: 1.5px solid transparent;
-  border-radius: 14px;
-  padding: 8px 12px;
+  border: none;
+  border-radius: 16px;
+  padding: 9px 12px;
   color: var(--soft);
   font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -1206,11 +1375,11 @@ html, body {
   outline: none;
   user-select: text;
   -webkit-user-select: text;
-  transition: border-color 0.2s ease;
+  transition: background-color 0.18s ease;
 }
 
 .deadwax-input:focus {
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--track-bg) 85%, var(--accent) 15%);
 }
 
 /* 設定碼一鍵備份／還原雙鍵列 */
@@ -1218,6 +1387,33 @@ html, body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.preset-pill-btn {
+  height: 40px;
+  border: none;
+  border-radius: 20px;
+  background: var(--track-bg);
+  color: var(--soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s var(--spring), background-color 0.18s ease;
+}
+
+.preset-pill-btn:active {
+  transform: scale(0.94);
+}
+
+.preset-pill-btn svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .is-ios .toast {

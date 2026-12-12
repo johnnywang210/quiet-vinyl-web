@@ -141,7 +141,7 @@
   }
 
   function extractDynamicThemeRgb(img) {
-    if (!img) return paletteToRgbMap(THEME_PRESETS[0].colors);
+    if (!img) return paletteToRgbMap((THEME_PRESETS.find((p) => p.id === 'mono') || THEME_PRESETS[1]).colors);
     try {
       const c = document.createElement('canvas');
       c.width = 48;
@@ -206,7 +206,7 @@
         discDark: hsvToRgb(bestHue, clamp(vividSat * 0.86, 0.48, 0.76), 0.09)
       };
     } catch (_) {
-      return paletteToRgbMap(THEME_PRESETS[0].colors);
+      return paletteToRgbMap((THEME_PRESETS.find((p) => p.id === 'mono') || THEME_PRESETS[1]).colors);
     }
   }
 
@@ -481,7 +481,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v28';
+  const APP_VERSION = 'web-v29';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -930,7 +930,7 @@
     freeUiOverride: localStorage.getItem('qv_free_ui_preview') === '1',
     demoIndex: 0,
     isZoomed: localStorage.getItem('qv_zoomed') === '1',
-    selectedThemeId: localStorage.getItem('qv_theme_id') || 'ocean',
+    selectedThemeId: localStorage.getItem('qv_theme_id') || 'dynamic',
     tunings: loadAllTunings(),
     hdArtEnabled: localStorage.getItem('qv_hd_art') === '1',
     bgConfig: loadJson('qv_bg_config', {
@@ -1032,8 +1032,8 @@
     bgMasterAlpha: 0,
 
     // 主題平滑補間
-    themeCurr: paletteToRgbMap(THEME_PRESETS[0].colors),
-    themeTarget: paletteToRgbMap(THEME_PRESETS[0].colors),
+    themeCurr: paletteToRgbMap((THEME_PRESETS.find((p) => p.id === 'mono') || THEME_PRESETS[1]).colors),
+    themeTarget: paletteToRgbMap((THEME_PRESETS.find((p) => p.id === 'mono') || THEME_PRESETS[1]).colors),
 
     // 彈簧平滑狀態（唱片、唱臂與所有文字／進度條／按鍵／歌詞佈局同步補間）
     zoomSpringUntil: 0,
@@ -1116,6 +1116,7 @@
   const resetLayoutBtn = $('resetLayoutBtn');
   const appearancePanel = $('appearancePanel');
   const appearancePanelTitle = $('appearancePanelTitle');
+  const appearanceResetBtn = $('appearanceResetBtn');
   const appearanceDockBtn = $('appearanceDockBtn');
   const appearanceCloseBtn = $('appearanceCloseBtn');
   const appearanceTabs = $('appearanceTabs');
@@ -2884,13 +2885,80 @@
   // =========================================================================
   // 14. 自訂 Expressive 滑桿與面板渲染
   // =========================================================================
+  function getSliderIconSvg(label) {
+    switch (label) {
+      case '大小':
+      case '縮放':
+      case '鍵縮放':
+      case '進度條大小':
+      case '按鍵大小':
+      case '寬度':
+      case '條寬度':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5.2" y1="18.8" x2="18.8" y2="5.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="12.8,5.2 18.8,5.2 18.8,11.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="11.2,18.8 5.2,18.8 5.2,12.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case '左右':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="8.2,7.4 4,12 8.2,16.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15.8,7.4 20,12 15.8,16.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case '上下':
+      case '鍵上下':
+      case '進度條上下':
+      case '按鍵上下':
+      case '條上下':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="7.4,8.2 12,4 16.6,8.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7.4,15.8 12,20 16.6,15.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case '角度':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 6.8A8.4 8.4 0 1 1 6.4 6.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/></svg>';
+      case '邊距':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4.5" y1="5" x2="4.5" y2="19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="9" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="15.6,7.8 20,12 15.6,16.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case '透明':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.8" cy="12" r="6.8" fill="currentColor" opacity="0.32"/><circle cx="14.2" cy="12" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+      case '間距':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4.5" y1="6" x2="19.5" y2="6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="4.5" y1="18" x2="19.5" y2="18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="12" y1="9.2" x2="12" y2="14.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7"/></svg>';
+      case '粗細':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4.8" y1="8" x2="19.2" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/><line x1="4.8" y1="16" x2="19.2" y2="16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
+      case '圈速':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2" opacity="0.58"/><line x1="12" y1="12" x2="16.8" y2="8.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>';
+      case '震度':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3.5,12 7.6,6 12,18 16.4,6 20.5,12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case '模糊':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" opacity="0.22"/><circle cx="12" cy="12" r="5.6" fill="currentColor" opacity="0.52"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
+      case '暗度':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4.2A7.8 7.8 0 0 1 12 19.8Z" fill="currentColor"/></svg>';
+      case '亮度':
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.6V5.2M12 18.8V21.4M2.6 12H5.2M18.8 12H21.4M5.4 5.4L7.2 7.2M16.8 16.8L18.6 18.6M18.6 5.4L16.8 7.2M7.2 16.8L5.4 18.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+      default:
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="3" fill="currentColor"/></svg>';
+    }
+  }
+
+  function getZoomAnchorIconSvg(anchorId) {
+    if (anchorId === 'auto') {
+      return '<svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true"><path d="M12 3.2Q12 12 20.8 12Q12 12 12 20.8Q12 12 3.2 12Q12 12 12 3.2Z" fill="currentColor" opacity="0.24"/><path d="M12 3.2Q12 12 20.8 12Q12 12 12 20.8Q12 12 3.2 12Q12 12 12 3.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>';
+    }
+    const pos = {
+      top_left: [8.2, 8.2],
+      top_right: [15.8, 8.2],
+      left: [7.6, 12],
+      right: [16.4, 12],
+      bottom: [12, 16.2]
+    }[anchorId] || [12, 12];
+    return `<svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4" fill="none" stroke="currentColor" stroke-width="1.7" opacity="0.48"/><circle cx="${pos[0]}" cy="${pos[1]}" r="3.1" fill="currentColor"/></svg>`;
+  }
+
+  const CANCEL_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6.4" y1="6.4" x2="17.6" y2="17.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="17.6" y1="6.4" x2="6.4" y2="17.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const APPLY_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 12.6L10.0 17.4L19.0 7.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const SEEK_GROUP_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="10.6" width="17" height="2.8" rx="1.4" fill="currentColor" opacity="0.34"/><rect x="3.5" y="10.6" width="10.2" height="2.8" rx="1.4" fill="currentColor"/><circle cx="13.7" cy="12" r="2.7" fill="currentColor"/></svg>';
+  const PLAY_GROUP_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 6.1L18.2 12L8.2 17.9Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="12.2" height="13.2" rx="2.6" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/><rect x="8.2" y="7.2" width="12.2" height="13.2" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const IMPORT_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="3.6" x2="12" y2="15.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><polyline points="7.2,11.2 12,16.0 16.8,11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4.8" y1="20.2" x2="19.2" y2="20.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const PASTE_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5.4" width="14" height="15.4" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.6" y="2.8" width="6.8" height="3.8" rx="1.6" fill="currentColor"/></svg>';
+
   function createExpressiveSlider({ label, value, min, max, format, onChange }) {
     const row = document.createElement('div');
     row.className = 'slider-row';
 
     const lbl = document.createElement('span');
     lbl.className = 'slider-label';
-    lbl.textContent = label;
+    lbl.title = label;
+    lbl.setAttribute('aria-label', label);
+    lbl.innerHTML = getSliderIconSvg(label);
 
     const area = document.createElement('div');
     area.className = 'slider-track-area';
@@ -3011,13 +3079,29 @@
       const card = document.createElement('div');
       card.className = 'num-modal-card';
 
+      const head = document.createElement('div');
+      head.className = 'num-modal-head';
+      const headLeft = document.createElement('div');
+      headLeft.className = 'num-modal-head-left';
+
+      const badge = document.createElement('div');
+      badge.className = 'num-modal-badge';
+      badge.innerHTML = getSliderIconSvg(label);
+
+      const headText = document.createElement('div');
+      headText.className = 'num-modal-head-text';
+
       const title = document.createElement('div');
       title.className = 'num-modal-title';
-      title.textContent = `輸入${label}`;
+      title.textContent = label;
 
       const hint = document.createElement('div');
       hint.className = 'num-modal-hint';
       hint.textContent = `範圍：${fmtNum(dMin)} ~ ${fmtNum(dMax)}${unitSuffix}`;
+
+      headText.append(title, hint);
+      headLeft.append(badge, headText);
+      head.appendChild(headLeft);
 
       const inputRow = document.createElement('div');
       inputRow.className = 'num-modal-input-row';
@@ -3078,15 +3162,18 @@
       stepRow.append(minusBtn, plusBtn);
 
       const actions = document.createElement('div');
-      actions.className = 'num-modal-actions';
+      actions.className = 'num-modal-icon-actions';
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
-      cancelBtn.className = 'num-modal-btn';
-      cancelBtn.textContent = '取消';
+      cancelBtn.className = 'num-modal-icon-btn';
+      cancelBtn.setAttribute('aria-label', '取消');
+      cancelBtn.innerHTML = CANCEL_ICON_SVG;
+
       const okBtn = document.createElement('button');
       okBtn.type = 'button';
-      okBtn.className = 'num-modal-btn primary';
-      okBtn.textContent = '套用';
+      okBtn.className = 'num-modal-icon-btn primary';
+      okBtn.setAttribute('aria-label', '套用');
+      okBtn.innerHTML = APPLY_ICON_SVG;
       actions.append(cancelBtn, okBtn);
 
       const close = () => overlay.remove();
@@ -3122,7 +3209,7 @@
         }
       });
 
-      card.append(title, hint, inputRow, stepRow, actions);
+      card.append(head, inputRow, stepRow, actions);
       overlay.appendChild(card);
       document.body.appendChild(overlay);
       requestAnimationFrame(() => {
@@ -3191,9 +3278,11 @@
     layoutPanelTitle.textContent = pk.endsWith('_zoomed') && anchorObj
       ? `${catName} · ${PROFILES[pk].name}（${anchorObj.label}）`
       : `${catName} · ${PROFILES[pk].name}`;
-    resetLayoutBtn.textContent = (state.layoutCategory === 3 && restricted)
+    const resetTitle = (state.layoutCategory === 3 && restricted)
       ? '重置進度條'
       : (LAYOUT_RESET_LABELS[state.layoutCategory] || '重置目前分頁');
+    resetLayoutBtn.title = resetTitle;
+    resetLayoutBtn.setAttribute('aria-label', resetTitle);
 
     if (layoutCtrlTabBtn) {
       const playGlyph = layoutCtrlTabBtn.querySelector('.ctrl-tab-play-glyph');
@@ -3237,38 +3326,43 @@
 
       const anchorSec = document.createElement('div');
       anchorSec.className = 'anchor-section';
-      const anchorLbl = document.createElement('span');
-      anchorLbl.className = 'row-sub-label';
-      anchorLbl.textContent = '放大落點（唱片飛向位置）';
-      const anchorGrid = document.createElement('div');
-      anchorGrid.className = 'anchor-grid';
+      const anchorRows = document.createElement('div');
+      anchorRows.className = 'anchor-rows';
 
-      ZOOM_ANCHORS.forEach((opt) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `m3-chip ${currentAnchor === opt.id ? 'selected' : ''}`;
-        btn.textContent = opt.label;
-        btn.addEventListener('click', () => {
-          registerTouch();
-          const prevTuning = state.tunings[zoomedPk] || defaultTuningFor(zoomedPk);
-          const prevAnchor = prevTuning.zoomAnchor || 'auto';
-          saveTuning(zoomedPk, { ...prevTuning, zoomAnchor: prevAnchor });
+      [ZOOM_ANCHORS.slice(0, 3), ZOOM_ANCHORS.slice(3, 6)].forEach((rowItems) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'anchor-expressive-row';
+        rowItems.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `expressive-tab ${currentAnchor === opt.id ? 'selected' : ''}`;
+          btn.title = opt.label;
+          btn.setAttribute('aria-label', opt.label);
+          btn.innerHTML = getZoomAnchorIconSvg(opt.id);
+          btn.addEventListener('click', () => {
+            registerTouch();
+            if (navigator.vibrate) navigator.vibrate(10);
+            const prevTuning = state.tunings[zoomedPk] || defaultTuningFor(zoomedPk);
+            const prevAnchor = prevTuning.zoomAnchor || 'auto';
+            saveTuning(zoomedPk, { ...prevTuning, zoomAnchor: prevAnchor });
 
-          const restored = loadAnchorTuning(zoomedPk, opt.id);
-          state.tunings[zoomedPk] = restored;
-          saveTuning(zoomedPk, restored);
+            const restored = loadAnchorTuning(zoomedPk, opt.id);
+            state.tunings[zoomedPk] = restored;
+            saveTuning(zoomedPk, restored);
 
-          state.zoomSpringUntil = performance.now() + 750;
-          if (!state.isZoomed) {
-            state.isZoomed = true;
-            localStorage.setItem('qv_zoomed', '1');
-          }
-          state.layoutMeta = computeLayoutTargets();
-          renderLayoutPanel();
+            state.zoomSpringUntil = performance.now() + 750;
+            if (!state.isZoomed) {
+              state.isZoomed = true;
+              localStorage.setItem('qv_zoomed', '1');
+            }
+            state.layoutMeta = computeLayoutTargets();
+            renderLayoutPanel();
+          });
+          rowEl.appendChild(btn);
         });
-        anchorGrid.appendChild(btn);
+        anchorRows.appendChild(rowEl);
       });
-      anchorSec.append(anchorLbl, anchorGrid);
+      anchorSec.appendChild(anchorRows);
 
       layoutControlsBody.append(
         anchorSec,
@@ -3289,17 +3383,26 @@
         createExpressiveSlider({ label: '邊距', value: t.marginOffsetX, min: -20, max: marginMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ marginOffsetX: v }) })
       );
     } else if (state.layoutCategory === 3) {
-      if (restricted) {
+      const seekHdr = document.createElement('div');
+      seekHdr.className = 'controls-group-header';
+      seekHdr.title = '進度條';
+      seekHdr.innerHTML = SEEK_GROUP_ICON_SVG;
+
+      layoutControlsBody.append(
+        seekHdr,
+        createExpressiveSlider({ label: '進度條上下', value: t.seekOffsetY, min: seekMinY, max: seekMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ seekOffsetY: v }) }),
+        createExpressiveSlider({ label: '進度條大小', value: t.seekWidthScale, min: 0.3, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ seekWidthScale: v }) })
+      );
+      if (!restricted) {
+        const ctrlHdr = document.createElement('div');
+        ctrlHdr.className = 'controls-group-header second-group';
+        ctrlHdr.title = '控制按鍵';
+        ctrlHdr.innerHTML = PLAY_GROUP_ICON_SVG;
+
         layoutControlsBody.append(
-          createExpressiveSlider({ label: '上下', value: t.seekOffsetY, min: seekMinY, max: seekMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ seekOffsetY: v }) }),
-          createExpressiveSlider({ label: '寬度', value: t.seekWidthScale, min: 0.3, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ seekWidthScale: v }) })
-        );
-      } else {
-        layoutControlsBody.append(
-          createExpressiveSlider({ label: '條上下', value: t.seekOffsetY, min: seekMinY, max: seekMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ seekOffsetY: v }) }),
-          createExpressiveSlider({ label: '條寬度', value: t.seekWidthScale, min: 0.3, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ seekWidthScale: v }) }),
-          createExpressiveSlider({ label: '鍵上下', value: t.controlsOffsetY, min: ctrlMinY, max: ctrlMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ controlsOffsetY: v }) }),
-          createExpressiveSlider({ label: '鍵縮放', value: t.controlsScale, min: 0.65, max: 1.5, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ controlsScale: v }) })
+          ctrlHdr,
+          createExpressiveSlider({ label: '按鍵上下', value: t.controlsOffsetY, min: ctrlMinY, max: ctrlMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ controlsOffsetY: v }) }),
+          createExpressiveSlider({ label: '按鍵大小', value: t.controlsScale, min: 0.65, max: 1.5, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ controlsScale: v }) })
         );
       }
     } else if (state.layoutCategory === 4) {
@@ -3399,8 +3502,68 @@
         }
       }
     } catch (_) {}
+
+    // 同時輸出 Android entries 與 Web tunings 結構，確保雙端完全互通
+    const entries = {};
+    const addEntry = (k, t, v) => { entries[k] = { t, v }; };
+    const putTuningEntries = (prefix, obj) => {
+      if (!obj) return;
+      addEntry(`${prefix}discScale`, 'f', Number(obj.discScale ?? 1));
+      addEntry(`${prefix}discOffsetX`, 'f', Number(obj.discOffsetX ?? 0));
+      addEntry(`${prefix}discOffsetY`, 'f', Number(obj.discOffsetY ?? 0));
+      addEntry(`${prefix}titleOffsetY`, 'f', Number(obj.titleOffsetY ?? 0));
+      addEntry(`${prefix}titleScale`, 'f', Number(obj.titleScale ?? 1));
+      addEntry(`${prefix}marginOffsetX`, 'f', Number(obj.marginOffsetX ?? 0));
+      addEntry(`${prefix}seekOffsetY`, 'f', Number(obj.seekOffsetY ?? 0));
+      addEntry(`${prefix}seekWidthScale`, 'f', Number(obj.seekWidthScale ?? 1));
+      addEntry(`${prefix}controlsOffsetY`, 'f', Number(obj.controlsOffsetY ?? 0));
+      addEntry(`${prefix}controlsScale`, 'f', Number(obj.controlsScale ?? 1));
+      addEntry(`${prefix}tonearmEnabled`, 'b', obj.tonearmEnabled !== false);
+      addEntry(`${prefix}tonearmAngleDeg`, 'f', Number(obj.tonearmAngleDeg ?? 318));
+      addEntry(`${prefix}tonearmScale`, 'f', Number(obj.tonearmScale ?? 1));
+      addEntry(`${prefix}zoomAnchor`, 's', String(obj.zoomAnchor || 'auto'));
+      addEntry(`${prefix}lyricsEnabled`, 'b', obj.lyricsEnabled !== false);
+      addEntry(`${prefix}lyricsAlpha`, 'f', Number(obj.lyricsAlpha ?? 1));
+      addEntry(`${prefix}lyricsScale`, 'f', Number(obj.lyricsScale ?? 1));
+      addEntry(`${prefix}lyricsLineGap`, 'f', Number(obj.lyricsLineGap ?? 10));
+      addEntry(`${prefix}lyricsWeight`, 'i', Math.round(Number(obj.lyricsWeight ?? 700)));
+      addEntry(`${prefix}lyricsOffsetX`, 'f', Number(obj.lyricsOffsetX ?? 0));
+      addEntry(`${prefix}lyricsOffsetY`, 'f', Number(obj.lyricsOffsetY ?? 0));
+    };
+
+    for (const [pk, t] of Object.entries(state.tunings)) {
+      putTuningEntries(`layout_${pk}_`, t);
+    }
+    for (const [rawKey, t] of Object.entries(anchorLayouts)) {
+      const norm = rawKey.replace(/^qv_/, '');
+      putTuningEntries(`${norm}_`, t);
+    }
+    addEntry('bg_enabled', 'b', Boolean(state.bgConfig.enabled));
+    addEntry('bg_blur', 'f', Number(state.bgConfig.blurDp ?? 58));
+    addEntry('bg_darkness', 'f', Number(state.bgConfig.darkness ?? 0.65));
+    addEntry('bg_zoom', 'f', Number(state.bgConfig.zoom ?? 1.12));
+    addEntry('bg_panX', 'f', Number(state.bgConfig.panX ?? 0));
+    addEntry('bg_panY', 'f', Number(state.bgConfig.panY ?? 0));
+    addEntry('burnin_enabled', 'b', state.burnInConfig.enabled !== false);
+    addEntry('burnin_brightness', 'f', Number(state.burnInConfig.idleBrightness ?? 0.22));
+    addEntry('burnin_pure_black', 'b', Boolean(state.burnInConfig.pureBlackIdle));
+    addEntry('disc_sheen_breath', 'b', state.discStyleConfig.sheenBreath !== false);
+    addEntry('disc_translucent_vinyl', 'b', Boolean(state.discStyleConfig.translucentVinyl));
+    addEntry('disc_deadwax_arc', 'b', state.discStyleConfig.deadWaxArc !== false);
+    addEntry('disc_deadwax_mode', 's', String(state.discStyleConfig.deadWaxMode || 'none'));
+    addEntry('disc_deadwax_custom', 's', String(state.discStyleConfig.deadWaxCustom ?? 'QUIET VINYL'));
+    addEntry('gesture_disc_scrub', 'b', state.gestureConfig.discScrubEnabled !== false);
+    addEntry('gesture_tonearm_scrub', 'b', state.gestureConfig.tonearmScrubEnabled !== false);
+    addEntry('gesture_disc_sec_per_rev', 'i', Math.round(Number(state.gestureConfig.discScrubSecPerRev ?? 30)));
+    addEntry('gesture_haptics_enabled', 'b', state.gestureConfig.hapticsEnabled !== false);
+    addEntry('gesture_haptic_strength', 'i', Math.round(Number(state.gestureConfig.hapticStrength ?? 40)));
+    addEntry('theme_id', 's', state.selectedThemeId);
+    addEntry('pure_view_override', 'b', Boolean(state.freeUiOverride));
+    addEntry('hd_art_enabled', 'b', Boolean(state.hdArtEnabled));
+
     const payload = {
-      v: 24,
+      v: 29,
+      entries,
       tunings: state.tunings,
       anchorLayouts,
       bgConfig: state.bgConfig,
@@ -3417,25 +3580,41 @@
     return 'QV1:' + btoa(bin);
   }
 
+  function decodePresetJson(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      return JSON.parse(trimmed);
+    }
+    const qvIdx = trimmed.toUpperCase().indexOf('QV1:');
+    let b64 = (qvIdx >= 0 ? trimmed.slice(qvIdx + 4) : trimmed)
+      .replace(/\s+/g, '')
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+      .replace(/[^A-Za-z0-9+/=]/g, '');
+    if (b64.length < 8) return null;
+    const mod = b64.length % 4;
+    if (mod !== 0) b64 += '='.repeat(4 - mod);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
   function importPresetCode(raw) {
     try {
-      const cleaned = raw.trim();
-      let jsonStr = cleaned;
-      if (cleaned.startsWith('QV1:')) {
-        const bin = atob(cleaned.slice(4));
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        jsonStr = new TextDecoder().decode(bytes);
-      }
-      const data = JSON.parse(jsonStr);
+      const data = decodePresetJson(raw);
       if (!data || typeof data !== 'object') return false;
+      let applied = 0;
 
+      // 路徑 A：Web 格式（tunings / anchorLayouts / bgConfig...）
       if (data.tunings && typeof data.tunings === 'object') {
         for (const [pk, t] of Object.entries(data.tunings)) {
-          if (t && typeof t === 'object') {
+          if (PROFILES[pk] && t && typeof t === 'object') {
             const merged = { ...defaultTuningFor(pk, t.zoomAnchor || 'auto'), ...t };
             state.tunings[pk] = merged;
             saveTuning(pk, merged);
+            applied++;
           }
         }
       }
@@ -3443,28 +3622,222 @@
         for (const [k, val] of Object.entries(data.anchorLayouts)) {
           if (k.startsWith('qv_layout_') && val && typeof val === 'object') {
             try { localStorage.setItem(k, JSON.stringify(val)); } catch (_) {}
+            applied++;
           }
         }
       }
-      if (data.bgConfig && typeof data.bgConfig === 'object') saveBg(data.bgConfig);
-      if (data.burnInConfig && typeof data.burnInConfig === 'object') saveBurnIn(data.burnInConfig);
-      if (data.discStyleConfig && typeof data.discStyleConfig === 'object') saveDiscStyle(data.discStyleConfig);
-      if (data.gestureConfig && typeof data.gestureConfig === 'object') saveGesture(data.gestureConfig);
+      if (data.bgConfig && typeof data.bgConfig === 'object') { saveBg(data.bgConfig); applied++; }
+      if (data.burnInConfig && typeof data.burnInConfig === 'object') { saveBurnIn(data.burnInConfig); applied++; }
+      if (data.discStyleConfig && typeof data.discStyleConfig === 'object') { saveDiscStyle(data.discStyleConfig); applied++; }
+      if (data.gestureConfig && typeof data.gestureConfig === 'object') { saveGesture(data.gestureConfig); applied++; }
       if (typeof data.selectedThemeId === 'string' && THEME_PRESETS.some((p) => p.id === data.selectedThemeId)) {
         state.selectedThemeId = data.selectedThemeId;
         try { localStorage.setItem('qv_theme_id', data.selectedThemeId); } catch (_) {}
         updateThemeTarget();
+        applied++;
       }
       if (typeof data.isZoomed === 'boolean') {
         state.isZoomed = data.isZoomed;
         state.zoomSpringUntil = performance.now() + 750;
         try { localStorage.setItem('qv_zoomed', data.isZoomed ? '1' : '0'); } catch (_) {}
+        applied++;
       }
+
+      // 路徑 B：相容僅含 Android entries 的舊版安卓設定碼
+      if (applied === 0 && data.entries && typeof data.entries === 'object') {
+        const mapVal = (k) => {
+          const item = data.entries[k];
+          return item && typeof item === 'object' ? item.v : undefined;
+        };
+        const fields = [
+          'discScale', 'discOffsetX', 'discOffsetY', 'titleOffsetY', 'titleScale',
+          'marginOffsetX', 'seekOffsetY', 'seekWidthScale', 'controlsOffsetY', 'controlsScale',
+          'tonearmEnabled', 'tonearmAngleDeg', 'tonearmScale', 'zoomAnchor',
+          'lyricsEnabled', 'lyricsAlpha', 'lyricsScale', 'lyricsLineGap',
+          'lyricsWeight', 'lyricsOffsetX', 'lyricsOffsetY'
+        ];
+        for (const pk of Object.keys(PROFILES)) {
+          const patch = {};
+          let hasAny = false;
+          for (const f of fields) {
+            const v = mapVal(`layout_${pk}_${f}`);
+            if (v !== undefined) { patch[f] = v; hasAny = true; }
+          }
+          if (hasAny) {
+            const merged = { ...defaultTuningFor(pk, patch.zoomAnchor || 'auto'), ...patch };
+            state.tunings[pk] = merged;
+            saveTuning(pk, merged);
+            applied++;
+          }
+          if (pk.endsWith('_zoomed')) {
+            for (const a of ZOOM_ANCHORS) {
+              const ap = {};
+              let hasA = false;
+              for (const f of fields) {
+                const v = mapVal(`layout_${pk}_anchor_${a.id}_${f}`);
+                if (v !== undefined) { ap[f] = v; hasA = true; }
+              }
+              if (hasA) {
+                const mergedA = { ...defaultTuningFor(pk, a.id), ...ap, zoomAnchor: a.id };
+                try { localStorage.setItem(anchorStorageKey(pk, a.id), JSON.stringify(mergedA)); } catch (_) {}
+                applied++;
+              }
+            }
+          }
+        }
+        const bgPatch = {};
+        if (mapVal('bg_enabled') !== undefined) bgPatch.enabled = Boolean(mapVal('bg_enabled'));
+        if (mapVal('bg_blur') !== undefined) bgPatch.blurDp = Number(mapVal('bg_blur'));
+        if (mapVal('bg_darkness') !== undefined) bgPatch.darkness = Number(mapVal('bg_darkness'));
+        if (mapVal('bg_zoom') !== undefined) bgPatch.zoom = Number(mapVal('bg_zoom'));
+        if (mapVal('bg_panX') !== undefined) bgPatch.panX = Number(mapVal('bg_panX'));
+        if (mapVal('bg_panY') !== undefined) bgPatch.panY = Number(mapVal('bg_panY'));
+        if (Object.keys(bgPatch).length) { saveBg(bgPatch); applied++; }
+
+        const biPatch = {};
+        if (mapVal('burnin_enabled') !== undefined) biPatch.enabled = Boolean(mapVal('burnin_enabled'));
+        if (mapVal('burnin_brightness') !== undefined) biPatch.idleBrightness = Number(mapVal('burnin_brightness'));
+        if (mapVal('burnin_pure_black') !== undefined) biPatch.pureBlackIdle = Boolean(mapVal('burnin_pure_black'));
+        if (Object.keys(biPatch).length) { saveBurnIn(biPatch); applied++; }
+
+        const dsPatch = {};
+        if (mapVal('disc_sheen_breath') !== undefined) dsPatch.sheenBreath = Boolean(mapVal('disc_sheen_breath'));
+        if (mapVal('disc_translucent_vinyl') !== undefined) dsPatch.translucentVinyl = Boolean(mapVal('disc_translucent_vinyl'));
+        if (mapVal('disc_deadwax_arc') !== undefined) dsPatch.deadWaxArc = Boolean(mapVal('disc_deadwax_arc'));
+        if (mapVal('disc_deadwax_mode') !== undefined) dsPatch.deadWaxMode = String(mapVal('disc_deadwax_mode'));
+        if (mapVal('disc_deadwax_custom') !== undefined) dsPatch.deadWaxCustom = String(mapVal('disc_deadwax_custom'));
+        if (Object.keys(dsPatch).length) { saveDiscStyle(dsPatch); applied++; }
+
+        const gPatch = {};
+        if (mapVal('gesture_disc_scrub') !== undefined) gPatch.discScrubEnabled = Boolean(mapVal('gesture_disc_scrub'));
+        if (mapVal('gesture_tonearm_scrub') !== undefined) gPatch.tonearmScrubEnabled = Boolean(mapVal('gesture_tonearm_scrub'));
+        if (mapVal('gesture_disc_sec_per_rev') !== undefined) gPatch.discScrubSecPerRev = Number(mapVal('gesture_disc_sec_per_rev'));
+        if (mapVal('gesture_haptics_enabled') !== undefined) gPatch.hapticsEnabled = Boolean(mapVal('gesture_haptics_enabled'));
+        if (mapVal('gesture_haptic_strength') !== undefined) gPatch.hapticStrength = Number(mapVal('gesture_haptic_strength'));
+        if (Object.keys(gPatch).length) { saveGesture(gPatch); applied++; }
+
+        const tid = mapVal('theme_id');
+        if (typeof tid === 'string' && THEME_PRESETS.some((p) => p.id === tid)) {
+          state.selectedThemeId = tid;
+          try { localStorage.setItem('qv_theme_id', tid); } catch (_) {}
+          updateThemeTarget();
+          applied++;
+        }
+      }
+
+      if (applied === 0) return false;
       state.layoutMeta = computeLayoutTargets();
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  function openPresetImportModal() {
+    const overlay = document.createElement('div');
+    overlay.className = 'num-modal-overlay';
+
+    const card = document.createElement('div');
+    card.className = 'num-modal-card';
+
+    const head = document.createElement('div');
+    head.className = 'num-modal-head';
+
+    const headLeft = document.createElement('div');
+    headLeft.className = 'num-modal-head-left';
+
+    const badge = document.createElement('div');
+    badge.className = 'num-modal-badge';
+    badge.innerHTML = IMPORT_ICON_SVG;
+
+    const headText = document.createElement('div');
+    headText.className = 'num-modal-head-text';
+
+    const title = document.createElement('div');
+    title.className = 'num-modal-title';
+    title.textContent = '匯入設定碼';
+
+    const hint = document.createElement('div');
+    hint.className = 'num-modal-hint';
+    hint.textContent = '支援安卓與網頁版 QV1 互通';
+
+    headText.append(title, hint);
+    headLeft.append(badge, headText);
+
+    const pasteBtn = document.createElement('button');
+    pasteBtn.type = 'button';
+    pasteBtn.className = 'num-modal-paste-btn';
+    pasteBtn.title = '貼上剪貼簿';
+    pasteBtn.setAttribute('aria-label', '貼上剪貼簿');
+    pasteBtn.innerHTML = PASTE_ICON_SVG;
+
+    head.append(headLeft, pasteBtn);
+
+    const textarea = document.createElement('textarea');
+    textarea.className = 'num-modal-textarea';
+    textarea.placeholder = '貼上 QV1:... 備份設定碼';
+    textarea.spellcheck = false;
+
+    pasteBtn.addEventListener('click', async () => {
+      registerTouch();
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip && clip.trim()) {
+          textarea.value = clip.trim();
+        } else {
+          showToast('剪貼簿目前沒有文字');
+        }
+      } catch (_) {
+        showToast('請直接在下方輸入框長按貼上');
+        textarea.focus();
+      }
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'num-modal-icon-actions';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'num-modal-icon-btn';
+    cancelBtn.setAttribute('aria-label', '取消');
+    cancelBtn.innerHTML = CANCEL_ICON_SVG;
+
+    const okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = 'num-modal-icon-btn primary';
+    okBtn.setAttribute('aria-label', '套用');
+    okBtn.innerHTML = APPLY_ICON_SVG;
+
+    actions.append(cancelBtn, okBtn);
+
+    const close = () => overlay.remove();
+    const commit = () => {
+      const ok = importPresetCode(textarea.value);
+      close();
+      if (ok) {
+        showToast('已成功匯入全部排版與外觀設定！');
+        renderAppearancePanel();
+      } else {
+        showToast('設定碼格式無效，請確認完整複製');
+      }
+    };
+
+    cancelBtn.addEventListener('click', close);
+    okBtn.addEventListener('click', commit);
+    overlay.addEventListener('click', (ev) => {
+      if (ev.target === overlay) close();
+    });
+    textarea.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        close();
+      }
+    });
+
+    card.append(head, textarea, actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => textarea.focus());
   }
 
   // 渲染「外觀與護屏面板」
@@ -3493,6 +3866,13 @@
     if (appearancePanelTitle) {
       appearancePanelTitle.textContent = APPEARANCE_TAB_NAMES[state.appearanceTab] || '背景';
     }
+    if (appearanceResetBtn) {
+      const canResetAppTab = state.appearanceTab === 0 || state.appearanceTab === 4;
+      appearanceResetBtn.classList.toggle('hidden', !canResetAppTab);
+      const rLbl = state.appearanceTab === 0 ? '重置背景' : '重置盤面';
+      appearanceResetBtn.title = rLbl;
+      appearanceResetBtn.setAttribute('aria-label', rLbl);
+    }
     appearanceTabs.querySelectorAll('.expressive-tab').forEach((btn) => {
       const isSelected = Number(btn.dataset.tab) === state.appearanceTab;
       btn.classList.toggle('selected', isSelected);
@@ -3518,15 +3898,7 @@
       });
       left.appendChild(toggle);
 
-      const resetBtn = document.createElement('button');
-      resetBtn.type = 'button';
-      resetBtn.className = 'reset-pill';
-      resetBtn.textContent = '重置背景';
-      resetBtn.addEventListener('click', () => {
-        saveBg({ enabled: true, blurDp: 58, darkness: 0.65, zoom: 1.12, panX: 0, panY: 0 });
-        renderAppearancePanel();
-      });
-      topRow.append(left, resetBtn);
+      topRow.append(left);
       appearanceBody.appendChild(topRow);
 
       if (state.bgConfig.enabled) {
@@ -3688,22 +4060,7 @@
       const lbl = document.createElement('span');
       lbl.className = 'row-label';
       lbl.textContent = '黑膠盤面質感';
-      const resetDiscBtn = document.createElement('button');
-      resetDiscBtn.type = 'button';
-      resetDiscBtn.className = 'reset-pill';
-      resetDiscBtn.textContent = '重置盤面';
-      resetDiscBtn.addEventListener('click', () => {
-        saveDiscStyle({
-          sheenBreath: true,
-          translucentVinyl: false,
-          deadWaxArc: true,
-          deadWaxMode: 'none',
-          deadWaxCustom: 'QUIET VINYL'
-        });
-        renderAppearancePanel();
-        showToast('已重置盤面質感設定');
-      });
-      topRow.append(lbl, resetDiscBtn);
+      topRow.append(lbl);
 
       const waxSec = document.createElement('div');
       waxSec.className = 'anchor-section';
@@ -3822,13 +4179,13 @@
 
       const exportBtn = document.createElement('button');
       exportBtn.type = 'button';
-      exportBtn.className = 'panel-btn';
-      exportBtn.textContent = '複製排版設定碼';
+      exportBtn.className = 'preset-pill-btn';
+      exportBtn.innerHTML = `${COPY_ICON_SVG}<span>複製設定碼</span>`;
       exportBtn.addEventListener('click', async () => {
         const code = exportPresetCode();
         try {
           await navigator.clipboard.writeText(code);
-          showToast('已複製全部排版與外觀設定碼！');
+          showToast('已複製設定碼（安卓與網頁互通）');
         } catch (_) {
           window.prompt('請手動複製以下設定碼：', code);
         }
@@ -3836,18 +4193,11 @@
 
       const importBtn = document.createElement('button');
       importBtn.type = 'button';
-      importBtn.className = 'panel-btn';
-      importBtn.textContent = '匯入設定碼';
+      importBtn.className = 'preset-pill-btn';
+      importBtn.innerHTML = `${IMPORT_ICON_SVG}<span>匯入設定碼</span>`;
       importBtn.addEventListener('click', () => {
-        const raw = window.prompt('貼上先前備份的 Quiet Vinyl 設定碼（QV1:...）：');
-        if (!raw || !raw.trim()) return;
-        const ok = importPresetCode(raw.trim());
-        if (ok) {
-          showToast('已成功匯入全部排版與外觀設定！');
-          renderAppearancePanel();
-        } else {
-          showToast('設定碼格式無效，請確認完整複製');
-        }
+        registerTouch();
+        openPresetImportModal();
       });
 
       presetRow.append(exportBtn, importBtn);
@@ -4284,6 +4634,26 @@
   });
 
   // 外觀面板控制
+  if (appearanceResetBtn) {
+    appearanceResetBtn.addEventListener('click', () => {
+      if (navigator.vibrate) navigator.vibrate(14);
+      if (state.appearanceTab === 0) {
+        saveBg({ enabled: true, blurDp: 58, darkness: 0.65, zoom: 1.12, panX: 0, panY: 0 });
+        renderAppearancePanel();
+        showToast('已重置背景設定');
+      } else if (state.appearanceTab === 4) {
+        saveDiscStyle({
+          sheenBreath: true,
+          translucentVinyl: false,
+          deadWaxArc: true,
+          deadWaxMode: 'none',
+          deadWaxCustom: 'QUIET VINYL'
+        });
+        renderAppearancePanel();
+        showToast('已重置盤面質感設定');
+      }
+    });
+  }
   appearanceDockBtn.addEventListener('click', () => {
     state.appearanceDockTop = !state.appearanceDockTop;
     appearancePanel.classList.toggle('dock-top', state.appearanceDockTop);
@@ -4320,7 +4690,7 @@
   // 全域觸控與鍵盤快捷鍵（Windows / Mac 桌搭超順手）
   window.addEventListener('pointerdown', registerTouch, { passive: true });
   window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     registerTouch();
     if (e.code === 'Space') { e.preventDefault(); actionTogglePlay(); }
     else if (e.code === 'ArrowRight') { e.preventDefault(); actionSkip(1); }

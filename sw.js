@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiet-vinyl-v28';
+const CACHE_NAME = 'quiet-vinyl-v29';
 const CORE_ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
