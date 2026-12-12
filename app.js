@@ -577,7 +577,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v33';
+  const APP_VERSION = 'web-v34';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -1133,7 +1133,6 @@
 
     // 彈簧平滑狀態（唱片、唱臂與所有文字／進度條／按鍵／歌詞佈局同步補間）
     zoomSpringUntil: 0,
-    lastLyricsLayoutOpen: null,
     spring: {
       discSize: { v: 220, vel: 0 },
       centerX: { v: 200, vel: 0 },
@@ -1157,6 +1156,14 @@
       lyricsMaxW: { v: 320, vel: 0 },
       lyricsScale: { v: 1, vel: 0 },
       lyricsAlpha: { v: 1, vel: 0 },
+      lyricsOpen: { v: 1, vel: 0 },
+      deltaCtrl: { v: 0, vel: 0 },
+      deltaSeek: { v: 0, vel: 0 },
+      deltaTitle: { v: 0, vel: 0 },
+      deltaTitleScale: { v: 0, vel: 0 },
+      baseTitleSp: { v: 18, vel: 0 },
+      baseArtistSp: { v: 12.5, vel: 0 },
+      titleScaleBase: { v: 1, vel: 0 },
       initialized: false
     },
 
@@ -1434,18 +1441,11 @@
     const lyricsEnabledNow = t.lyricsEnabled !== false;
     const hasActiveLyricsNow = !!(state.lyricsData || (state.showLayoutPanel ? PREVIEW_LYRICS : null));
     const isLyricsLayoutOpen = lyricsEnabledNow && hasActiveLyricsNow;
-    if (state.lastLyricsLayoutOpen !== null && state.lastLyricsLayoutOpen !== isLyricsLayoutOpen) {
-      state.zoomSpringUntil = performance.now() + 750;
-    }
-    state.lastLyricsLayoutOpen = isLyricsLayoutOpen;
+    const profileClosedDelta = lyricsClosedDeltaFor(profileKey, rawAnchor);
 
-    const closedDelta = isLyricsLayoutOpen
-      ? { titleOffsetY: 0, titleScale: 0, seekOffsetY: 0, controlsOffsetY: 0 }
-      : lyricsClosedDeltaFor(profileKey, rawAnchor);
-
-    const ctrlBottom = clamp(baseCtrlB + t.controlsOffsetY + closedDelta.controlsOffsetY, 0, Math.max(0, h - 52));
-    const seekBottom = clamp(baseSeekB + t.seekOffsetY + closedDelta.seekOffsetY, 0, Math.max(0, h - 26));
-    const titleBottom = clamp(baseTitleB + t.titleOffsetY + closedDelta.titleOffsetY, 4, Math.max(4, h - 54));
+    const ctrlBottom = baseCtrlB + t.controlsOffsetY;
+    const seekBottom = baseSeekB + t.seekOffsetY;
+    const titleBottom = baseTitleB + t.titleOffsetY;
     const seekWidth = clamp(baseSeekW * t.seekWidthScale, 48, Math.max(48, w - 16));
 
     const titleMaxW = (zoomed && effectiveAnchor === 'bottom') ? (isLandscape ? w * 0.60 : w * 0.88)
@@ -1501,8 +1501,12 @@
       isSquare, isLandscape, isLargeTablet, compact, zoomed, profileKey, effectiveAnchor, tuning: t,
       discSize, centerX, centerY, alignBias, startPad, endPad,
       ctrlBottom, seekBottom, titleBottom, seekWidth, titleMaxW,
-      titleSp: baseTitleSp * clamp(t.titleScale + closedDelta.titleScale, 0.55, 1.80),
-      artistSp: baseArtistSp * clamp(t.titleScale + closedDelta.titleScale, 0.55, 1.80),
+      baseTitleSp, baseArtistSp, titleScaleBase: t.titleScale,
+      deltaCtrl: profileClosedDelta.controlsOffsetY,
+      deltaSeek: profileClosedDelta.seekOffsetY,
+      deltaTitle: profileClosedDelta.titleOffsetY,
+      deltaTitleScale: profileClosedDelta.titleScale,
+      isLyricsLayoutOpen,
       controlsScale: t.controlsScale,
       lyricsEnabled, lyricsAlpha, lyricsScale, lyricsLineGap, lyricsWeight,
       lyricsOffsetX, lyricsBottom, lyricsMaxW
@@ -1511,17 +1515,24 @@
 
   function applyDomLayout(meta) {
     const sp = state.spring;
-    const cur = sp.initialized ? {
+    const openP = clamp(sp.initialized ? sp.lyricsOpen.v : (meta.isLyricsLayoutOpen ? 1 : 0), 0, 1);
+    const closedFactor = 1 - openP;
+    const baseCur = sp.initialized ? {
       alignBias: sp.alignBias.v,
       startPad: sp.startPad.v,
       endPad: sp.endPad.v,
       titleBottom: sp.titleBottom.v,
       titleMaxW: sp.titleMaxW.v,
-      titleSp: sp.titleSp.v,
-      artistSp: sp.artistSp.v,
+      baseTitleSp: sp.baseTitleSp.v,
+      baseArtistSp: sp.baseArtistSp.v,
+      titleScaleBase: sp.titleScaleBase.v,
       seekBottom: sp.seekBottom.v,
       seekWidth: sp.seekWidth.v,
       ctrlBottom: sp.ctrlBottom.v,
+      deltaCtrl: sp.deltaCtrl.v,
+      deltaSeek: sp.deltaSeek.v,
+      deltaTitle: sp.deltaTitle.v,
+      deltaTitleScale: sp.deltaTitleScale.v,
       controlsScale: sp.controlsScale.v,
       lyricsBottom: sp.lyricsBottom.v,
       lyricsOffsetX: sp.lyricsOffsetX.v,
@@ -1529,6 +1540,16 @@
       lyricsScale: sp.lyricsScale.v,
       lyricsAlpha: sp.lyricsAlpha.v
     } : meta;
+    const effScale = clamp(baseCur.titleScaleBase + baseCur.deltaTitleScale * closedFactor, 0.55, 1.80);
+    const cur = {
+      ...baseCur,
+      lyricsOpenP: openP,
+      titleBottom: clamp(baseCur.titleBottom + baseCur.deltaTitle * closedFactor, 4, Math.max(4, state.vh - 54)),
+      seekBottom: clamp(baseCur.seekBottom + baseCur.deltaSeek * closedFactor, 0, Math.max(0, state.vh - 26)),
+      ctrlBottom: clamp(baseCur.ctrlBottom + baseCur.deltaCtrl * closedFactor, 0, Math.max(0, state.vh - 52)),
+      titleSp: baseCur.baseTitleSp * effScale,
+      artistSp: baseCur.baseArtistSp * effScale
+    };
 
     const normBias = clamp((cur.alignBias + 1) / 2, 0, 1);
     const availW = Math.max(0, state.vw - cur.startPad - cur.endPad);
@@ -1583,19 +1604,28 @@
 
   function updateLyricsView(meta, cur, normBias, availW, justify, textAlign) {
     const activeData = state.lyricsData || (state.showLayoutPanel ? PREVIEW_LYRICS : null);
-    const visible = meta.lyricsEnabled && !!activeData && !state.isSwitchingTrack;
+    const openP = clamp(typeof cur.lyricsOpenP === 'number' ? cur.lyricsOpenP : (meta.isLyricsLayoutOpen ? 1 : 0), 0, 1);
+    const visibleAlpha = state.isSwitchingTrack ? 0 : openP;
 
     lyricsLayer.classList.remove('hidden');
-    lyricsLayer.classList.toggle('lyrics-collapsed', !visible);
-    if (!visible) return;
+    if (visibleAlpha <= 0.004) {
+      lyricsLayer.style.opacity = '0';
+      lyricsLayer.style.visibility = 'hidden';
+      return;
+    }
 
     const stageW = cur.lyricsMaxW;
     lyricsStage.style.width = `${stageW.toFixed(1)}px`;
     lyricsStage.style.maxWidth = `${stageW.toFixed(1)}px`;
 
+    const glideOffset = (1 - openP) * 20;
     const lyricsX = cur.startPad + (availW - stageW) * normBias + state.shiftX + cur.lyricsOffsetX;
-    const lyricsY = -cur.lyricsBottom + state.shiftY;
+    const lyricsY = -cur.lyricsBottom + state.shiftY + glideOffset;
+    lyricsLayer.style.visibility = 'visible';
+    lyricsLayer.style.opacity = visibleAlpha.toFixed(3);
     lyricsLayer.style.transform = `translate3d(${lyricsX.toFixed(2)}px, ${lyricsY.toFixed(2)}px, 0)`;
+
+    if (!activeData) return;
     lyricsLayer.classList.toggle('text-shadow-on', state.bgConfig.enabled);
 
     const s = cur.lyricsScale;
@@ -2863,11 +2893,17 @@
       sp.endPad.v = meta.endPad;
       sp.titleBottom.v = meta.titleBottom;
       sp.titleMaxW.v = meta.titleMaxW;
-      sp.titleSp.v = meta.titleSp;
-      sp.artistSp.v = meta.artistSp;
+      sp.baseTitleSp.v = meta.baseTitleSp;
+      sp.baseArtistSp.v = meta.baseArtistSp;
+      sp.titleScaleBase.v = meta.titleScaleBase;
       sp.seekBottom.v = meta.seekBottom;
       sp.seekWidth.v = meta.seekWidth;
       sp.ctrlBottom.v = meta.ctrlBottom;
+      sp.deltaCtrl.v = meta.deltaCtrl;
+      sp.deltaSeek.v = meta.deltaSeek;
+      sp.deltaTitle.v = meta.deltaTitle;
+      sp.deltaTitleScale.v = meta.deltaTitleScale;
+      sp.lyricsOpen.v = meta.isLyricsLayoutOpen ? 1 : 0;
       sp.controlsScale.v = meta.controlsScale;
       sp.lyricsBottom.v = meta.lyricsBottom;
       sp.lyricsOffsetX.v = meta.lyricsOffsetX;
@@ -2889,11 +2925,18 @@
       stepSpring(sp.endPad, meta.endPad, stiff, damp, dt);
       stepSpring(sp.titleBottom, meta.titleBottom, stiff, damp, dt);
       stepSpring(sp.titleMaxW, meta.titleMaxW, stiff, damp, dt);
-      stepSpring(sp.titleSp, meta.titleSp, stiff, damp, dt);
-      stepSpring(sp.artistSp, meta.artistSp, stiff, damp, dt);
+      stepSpring(sp.baseTitleSp, meta.baseTitleSp, stiff, damp, dt);
+      stepSpring(sp.baseArtistSp, meta.baseArtistSp, stiff, damp, dt);
+      stepSpring(sp.titleScaleBase, meta.titleScaleBase, stiff, damp, dt, 0.0005);
       stepSpring(sp.seekBottom, meta.seekBottom, stiff, damp, dt);
       stepSpring(sp.seekWidth, meta.seekWidth, stiff, damp, dt);
       stepSpring(sp.ctrlBottom, meta.ctrlBottom, stiff, damp, dt);
+      stepSpring(sp.deltaCtrl, meta.deltaCtrl, stiff, damp, dt);
+      stepSpring(sp.deltaSeek, meta.deltaSeek, stiff, damp, dt);
+      stepSpring(sp.deltaTitle, meta.deltaTitle, stiff, damp, dt);
+      stepSpring(sp.deltaTitleScale, meta.deltaTitleScale, stiff, damp, dt, 0.0005);
+      // 獨立固定節奏的歌詞展開／收起彈簧（與安卓端 1:1 相同物理曲線）
+      stepSpring(sp.lyricsOpen, meta.isLyricsLayoutOpen ? 1 : 0, 52, 0.95, dt, 0.0005);
       stepSpring(sp.controlsScale, meta.controlsScale, stiff, damp, dt, 0.0005);
       stepSpring(sp.lyricsBottom, meta.lyricsBottom, stiff, damp, dt);
       stepSpring(sp.lyricsOffsetX, meta.lyricsOffsetX, stiff, damp, dt);
@@ -3542,7 +3585,7 @@
       const lyricsRangeY = Math.max(200, sh * 0.72);
 
       layoutControlsBody.append(
-        createToggleRow('顯示同步歌詞', lyricsEnabled, (val) => { state.zoomSpringUntil = performance.now() + 750; update({ lyricsEnabled: val }); renderLayoutPanel(); })
+        createToggleRow('顯示同步歌詞', lyricsEnabled, (val) => { update({ lyricsEnabled: val }); renderLayoutPanel(); })
       );
       if (lyricsEnabled) {
         layoutControlsBody.append(

@@ -1242,20 +1242,7 @@ html, body {
 .lyrics-layer {
   pointer-events: none;
   z-index: 6;
-  opacity: 1;
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lyrics-layer.lyrics-collapsed {
-  opacity: 0;
-}
-
-.lyrics-stage {
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lyrics-layer.lyrics-collapsed .lyrics-stage {
-  transform: translateY(14px);
+  will-change: transform, opacity;
 }
 
 .lyrics-stage {
