@@ -481,7 +481,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v29';
+  const APP_VERSION = 'web-v30';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -1573,13 +1573,9 @@
       slot.style.transformOrigin = `${originX}% 50%`;
     }
 
-    // 依實際字高與使用者自訂像素間距（lyricsLineGap）計算各層中心，放大歌詞時間距不會撐開
-    const activeSlot = state.lyricSlotMap.get(activeIdx);
-    const activeMeasuredH = activeSlot ? activeSlot.offsetHeight : (baseFontPx * 1.34);
-    const isActiveTwoLine = activeMeasuredH > baseFontPx * 1.9;
-
+    // 主句固定預留完整兩行高度，單行居中顯示、長歌詞折行時整體舞台高度不變，絕不往上擠壓
     const hPrev = baseFontPx * 1.24 * 0.76;
-    const hCurr = baseFontPx * (isActiveTwoLine ? 2.58 : 1.28);
+    const hCurr = baseFontPx * 2.58;
     const hNext = baseFontPx * 1.24 * 0.76;
     const hNext2 = baseFontPx * 1.24 * 0.56;
     const gapBottom = gap * 0.85;
@@ -3491,103 +3487,18 @@
     }
   }
 
-  function exportPresetCode() {
-    const anchorLayouts = {};
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('qv_layout_') && k.includes('_anchor_')) {
-          const val = localStorage.getItem(k);
-          if (val) anchorLayouts[k] = JSON.parse(val);
-        }
-      }
-    } catch (_) {}
-
-    // 同時輸出 Android entries 與 Web tunings 結構，確保雙端完全互通
-    const entries = {};
-    const addEntry = (k, t, v) => { entries[k] = { t, v }; };
-    const putTuningEntries = (prefix, obj) => {
-      if (!obj) return;
-      addEntry(`${prefix}discScale`, 'f', Number(obj.discScale ?? 1));
-      addEntry(`${prefix}discOffsetX`, 'f', Number(obj.discOffsetX ?? 0));
-      addEntry(`${prefix}discOffsetY`, 'f', Number(obj.discOffsetY ?? 0));
-      addEntry(`${prefix}titleOffsetY`, 'f', Number(obj.titleOffsetY ?? 0));
-      addEntry(`${prefix}titleScale`, 'f', Number(obj.titleScale ?? 1));
-      addEntry(`${prefix}marginOffsetX`, 'f', Number(obj.marginOffsetX ?? 0));
-      addEntry(`${prefix}seekOffsetY`, 'f', Number(obj.seekOffsetY ?? 0));
-      addEntry(`${prefix}seekWidthScale`, 'f', Number(obj.seekWidthScale ?? 1));
-      addEntry(`${prefix}controlsOffsetY`, 'f', Number(obj.controlsOffsetY ?? 0));
-      addEntry(`${prefix}controlsScale`, 'f', Number(obj.controlsScale ?? 1));
-      addEntry(`${prefix}tonearmEnabled`, 'b', obj.tonearmEnabled !== false);
-      addEntry(`${prefix}tonearmAngleDeg`, 'f', Number(obj.tonearmAngleDeg ?? 318));
-      addEntry(`${prefix}tonearmScale`, 'f', Number(obj.tonearmScale ?? 1));
-      addEntry(`${prefix}zoomAnchor`, 's', String(obj.zoomAnchor || 'auto'));
-      addEntry(`${prefix}lyricsEnabled`, 'b', obj.lyricsEnabled !== false);
-      addEntry(`${prefix}lyricsAlpha`, 'f', Number(obj.lyricsAlpha ?? 1));
-      addEntry(`${prefix}lyricsScale`, 'f', Number(obj.lyricsScale ?? 1));
-      addEntry(`${prefix}lyricsLineGap`, 'f', Number(obj.lyricsLineGap ?? 10));
-      addEntry(`${prefix}lyricsWeight`, 'i', Math.round(Number(obj.lyricsWeight ?? 700)));
-      addEntry(`${prefix}lyricsOffsetX`, 'f', Number(obj.lyricsOffsetX ?? 0));
-      addEntry(`${prefix}lyricsOffsetY`, 'f', Number(obj.lyricsOffsetY ?? 0));
-    };
-
-    for (const [pk, t] of Object.entries(state.tunings)) {
-      putTuningEntries(`layout_${pk}_`, t);
-    }
-    for (const [rawKey, t] of Object.entries(anchorLayouts)) {
-      const norm = rawKey.replace(/^qv_/, '');
-      putTuningEntries(`${norm}_`, t);
-    }
-    addEntry('bg_enabled', 'b', Boolean(state.bgConfig.enabled));
-    addEntry('bg_blur', 'f', Number(state.bgConfig.blurDp ?? 58));
-    addEntry('bg_darkness', 'f', Number(state.bgConfig.darkness ?? 0.65));
-    addEntry('bg_zoom', 'f', Number(state.bgConfig.zoom ?? 1.12));
-    addEntry('bg_panX', 'f', Number(state.bgConfig.panX ?? 0));
-    addEntry('bg_panY', 'f', Number(state.bgConfig.panY ?? 0));
-    addEntry('burnin_enabled', 'b', state.burnInConfig.enabled !== false);
-    addEntry('burnin_brightness', 'f', Number(state.burnInConfig.idleBrightness ?? 0.22));
-    addEntry('burnin_pure_black', 'b', Boolean(state.burnInConfig.pureBlackIdle));
-    addEntry('disc_sheen_breath', 'b', state.discStyleConfig.sheenBreath !== false);
-    addEntry('disc_translucent_vinyl', 'b', Boolean(state.discStyleConfig.translucentVinyl));
-    addEntry('disc_deadwax_arc', 'b', state.discStyleConfig.deadWaxArc !== false);
-    addEntry('disc_deadwax_mode', 's', String(state.discStyleConfig.deadWaxMode || 'none'));
-    addEntry('disc_deadwax_custom', 's', String(state.discStyleConfig.deadWaxCustom ?? 'QUIET VINYL'));
-    addEntry('gesture_disc_scrub', 'b', state.gestureConfig.discScrubEnabled !== false);
-    addEntry('gesture_tonearm_scrub', 'b', state.gestureConfig.tonearmScrubEnabled !== false);
-    addEntry('gesture_disc_sec_per_rev', 'i', Math.round(Number(state.gestureConfig.discScrubSecPerRev ?? 30)));
-    addEntry('gesture_haptics_enabled', 'b', state.gestureConfig.hapticsEnabled !== false);
-    addEntry('gesture_haptic_strength', 'i', Math.round(Number(state.gestureConfig.hapticStrength ?? 40)));
-    addEntry('theme_id', 's', state.selectedThemeId);
-    addEntry('pure_view_override', 'b', Boolean(state.freeUiOverride));
-    addEntry('hd_art_enabled', 'b', Boolean(state.hdArtEnabled));
-
-    const payload = {
-      v: 29,
-      entries,
-      tunings: state.tunings,
-      anchorLayouts,
-      bgConfig: state.bgConfig,
-      burnInConfig: state.burnInConfig,
-      discStyleConfig: state.discStyleConfig,
-      gestureConfig: state.gestureConfig,
-      selectedThemeId: state.selectedThemeId,
-      isZoomed: state.isZoomed
-    };
-    const jsonStr = JSON.stringify(payload);
-    const bytes = new TextEncoder().encode(jsonStr);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return 'QV1:' + btoa(bin);
+  function round3(v) {
+    return Math.round(Number(v || 0) * 1000) / 1000;
   }
 
-  function decodePresetJson(raw) {
-    const trimmed = String(raw || '').trim();
-    if (!trimmed) return null;
-    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-      return JSON.parse(trimmed);
-    }
-    const qvIdx = trimmed.toUpperCase().indexOf('QV1:');
-    let b64 = (qvIdx >= 0 ? trimmed.slice(qvIdx + 4) : trimmed)
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function base64ToBytes(rawPart) {
+    let b64 = String(rawPart || '')
       .replace(/\s+/g, '')
       .replace(/-/g, '+')
       .replace(/_/g, '/')
@@ -3598,18 +3509,155 @@
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function gzipBytes(text) {
+    const raw = new TextEncoder().encode(text);
+    const cs = new CompressionStream('gzip');
+    const writer = cs.writable.getWriter();
+    writer.write(raw);
+    writer.close();
+    const ab = await new Response(cs.readable).arrayBuffer();
+    return new Uint8Array(ab);
+  }
+
+  async function gunzipBytes(bytes) {
+    const ds = new DecompressionStream('gzip');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const ab = await new Response(ds.readable).arrayBuffer();
+    return new TextDecoder().decode(ab);
+  }
+
+  function compactTuningObj(t) {
+    return {
+      discScale: round3(t.discScale ?? 1),
+      discOffsetX: round3(t.discOffsetX ?? 0),
+      discOffsetY: round3(t.discOffsetY ?? 0),
+      titleOffsetY: round3(t.titleOffsetY ?? 0),
+      titleScale: round3(t.titleScale ?? 1),
+      marginOffsetX: round3(t.marginOffsetX ?? 0),
+      seekOffsetY: round3(t.seekOffsetY ?? 0),
+      seekWidthScale: round3(t.seekWidthScale ?? 1),
+      controlsOffsetY: round3(t.controlsOffsetY ?? 0),
+      controlsScale: round3(t.controlsScale ?? 1),
+      tonearmEnabled: t.tonearmEnabled !== false,
+      tonearmAngleDeg: round3(t.tonearmAngleDeg ?? 318),
+      tonearmScale: round3(t.tonearmScale ?? 1),
+      zoomAnchor: String(t.zoomAnchor || 'auto'),
+      lyricsEnabled: t.lyricsEnabled !== false,
+      lyricsAlpha: round3(t.lyricsAlpha ?? 1),
+      lyricsScale: round3(t.lyricsScale ?? 1),
+      lyricsLineGap: round3(t.lyricsLineGap ?? 10),
+      lyricsWeight: Math.round(Number(t.lyricsWeight ?? 700)),
+      lyricsOffsetX: round3(t.lyricsOffsetX ?? 0),
+      lyricsOffsetY: round3(t.lyricsOffsetY ?? 0)
+    };
+  }
+
+  async function exportPresetCode() {
+    const tunings = {};
+    for (const pk of Object.keys(PROFILES)) {
+      if (state.tunings[pk]) tunings[pk] = compactTuningObj(state.tunings[pk]);
+    }
+    const anchors = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('qv_layout_') && k.includes('_anchor_')) {
+          const val = localStorage.getItem(k);
+          if (!val) continue;
+          const body = k.replace(/^qv_layout_/, '');
+          const parts = body.split('_anchor_');
+          if (parts.length === 2 && PROFILES[parts[0]]) {
+            anchors[`${parts[0]}:${parts[1]}`] = compactTuningObj(JSON.parse(val));
+          }
+        }
+      }
+    } catch (_) {}
+
+    const payload = {
+      v: 2,
+      t: tunings,
+      bg: {
+        enabled: Boolean(state.bgConfig.enabled),
+        blurDp: round3(state.bgConfig.blurDp ?? 58),
+        darkness: round3(state.bgConfig.darkness ?? 0.65),
+        zoom: round3(state.bgConfig.zoom ?? 1.12),
+        panX: round3(state.bgConfig.panX ?? 0),
+        panY: round3(state.bgConfig.panY ?? 0)
+      },
+      bi: {
+        enabled: state.burnInConfig.enabled !== false,
+        idleBrightness: round3(state.burnInConfig.idleBrightness ?? 0.22),
+        pureBlackIdle: Boolean(state.burnInConfig.pureBlackIdle)
+      },
+      ds: {
+        sheenBreath: state.discStyleConfig.sheenBreath !== false,
+        translucentVinyl: Boolean(state.discStyleConfig.translucentVinyl),
+        deadWaxArc: state.discStyleConfig.deadWaxArc !== false,
+        deadWaxMode: String(state.discStyleConfig.deadWaxMode || 'none'),
+        deadWaxCustom: String(state.discStyleConfig.deadWaxCustom ?? 'QUIET VINYL')
+      },
+      g: {
+        discScrubEnabled: state.gestureConfig.discScrubEnabled !== false,
+        tonearmScrubEnabled: state.gestureConfig.tonearmScrubEnabled !== false,
+        discScrubSecPerRev: Math.round(Number(state.gestureConfig.discScrubSecPerRev ?? 30)),
+        hapticsEnabled: state.gestureConfig.hapticsEnabled !== false,
+        hapticStrength: Math.round(Number(state.gestureConfig.hapticStrength ?? 40))
+      },
+      th: state.selectedThemeId,
+      pv: Boolean(state.freeUiOverride),
+      hd: Boolean(state.hdArtEnabled)
+    };
+    if (Object.keys(anchors).length > 0) payload.a = anchors;
+
+    const jsonStr = JSON.stringify(payload);
+    if (typeof CompressionStream === 'function') {
+      try {
+        const gz = await gzipBytes(jsonStr);
+        return 'QV2:' + bytesToBase64Url(gz);
+      } catch (_) {}
+    }
+    const rawBytes = new TextEncoder().encode(jsonStr);
+    return 'QV1:' + bytesToBase64Url(rawBytes);
+  }
+
+  async function decodePresetJson(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      return JSON.parse(trimmed);
+    }
+    const upper = trimmed.toUpperCase();
+    const qv2Idx = upper.indexOf('QV2:');
+    if (qv2Idx >= 0) {
+      const bytes = base64ToBytes(trimmed.slice(qv2Idx + 4));
+      if (!bytes) return null;
+      const jsonStr = await gunzipBytes(bytes);
+      return JSON.parse(jsonStr);
+    }
+    const qv1Idx = upper.indexOf('QV1:');
+    const bytes = base64ToBytes(qv1Idx >= 0 ? trimmed.slice(qv1Idx + 4) : trimmed);
+    if (!bytes) return null;
+    if (bytes.length >= 2 && bytes[0] === 0x1F && bytes[1] === 0x8B) {
+      const jsonStr = await gunzipBytes(bytes);
+      return JSON.parse(jsonStr);
+    }
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
-  function importPresetCode(raw) {
+  async function importPresetCode(raw) {
     try {
-      const data = decodePresetJson(raw);
+      const data = await decodePresetJson(raw);
       if (!data || typeof data !== 'object') return false;
       let applied = 0;
 
-      // 路徑 A：Web 格式（tunings / anchorLayouts / bgConfig...）
-      if (data.tunings && typeof data.tunings === 'object') {
-        for (const [pk, t] of Object.entries(data.tunings)) {
+      const tunings = data.t || data.tunings;
+      if (tunings && typeof tunings === 'object') {
+        for (const [pk, t] of Object.entries(tunings)) {
           if (PROFILES[pk] && t && typeof t === 'object') {
             const merged = { ...defaultTuningFor(pk, t.zoomAnchor || 'auto'), ...t };
             state.tunings[pk] = merged;
@@ -3618,22 +3666,49 @@
           }
         }
       }
-      if (data.anchorLayouts && typeof data.anchorLayouts === 'object') {
-        for (const [k, val] of Object.entries(data.anchorLayouts)) {
-          if (k.startsWith('qv_layout_') && val && typeof val === 'object') {
-            try { localStorage.setItem(k, JSON.stringify(val)); } catch (_) {}
+      const anchors = data.a || data.anchorLayouts;
+      if (anchors && typeof anchors === 'object') {
+        for (const [rawKey, val] of Object.entries(anchors)) {
+          if (!val || typeof val !== 'object') continue;
+          let storageKey = null;
+          if (rawKey.includes(':')) {
+            const parts = rawKey.split(':');
+            if (parts.length === 2 && PROFILES[parts[0]]) {
+              storageKey = anchorStorageKey(parts[0], parts[1]);
+            }
+          } else if (rawKey.startsWith('qv_layout_')) {
+            storageKey = rawKey;
+          }
+          if (storageKey) {
+            try { localStorage.setItem(storageKey, JSON.stringify(val)); } catch (_) {}
             applied++;
           }
         }
       }
-      if (data.bgConfig && typeof data.bgConfig === 'object') { saveBg(data.bgConfig); applied++; }
-      if (data.burnInConfig && typeof data.burnInConfig === 'object') { saveBurnIn(data.burnInConfig); applied++; }
-      if (data.discStyleConfig && typeof data.discStyleConfig === 'object') { saveDiscStyle(data.discStyleConfig); applied++; }
-      if (data.gestureConfig && typeof data.gestureConfig === 'object') { saveGesture(data.gestureConfig); applied++; }
-      if (typeof data.selectedThemeId === 'string' && THEME_PRESETS.some((p) => p.id === data.selectedThemeId)) {
-        state.selectedThemeId = data.selectedThemeId;
-        try { localStorage.setItem('qv_theme_id', data.selectedThemeId); } catch (_) {}
+      const bg = data.bg || data.bgConfig;
+      if (bg && typeof bg === 'object') { saveBg(bg); applied++; }
+      const bi = data.bi || data.burnInConfig;
+      if (bi && typeof bi === 'object') { saveBurnIn(bi); applied++; }
+      const ds = data.ds || data.discStyleConfig;
+      if (ds && typeof ds === 'object') { saveDiscStyle(ds); applied++; }
+      const g = data.g || data.gestureConfig;
+      if (g && typeof g === 'object') { saveGesture(g); applied++; }
+      const tid = typeof data.th === 'string' ? data.th : data.selectedThemeId;
+      if (typeof tid === 'string' && THEME_PRESETS.some((p) => p.id === tid)) {
+        state.selectedThemeId = tid;
+        try { localStorage.setItem('qv_theme_id', tid); } catch (_) {}
         updateThemeTarget();
+        applied++;
+      }
+      if (typeof data.pv === 'boolean') {
+        state.freeUiOverride = data.pv;
+        try { localStorage.setItem('qv_free_ui_preview', data.pv ? '1' : '0'); } catch (_) {}
+        syncTierUi();
+        applied++;
+      }
+      if (typeof data.hd === 'boolean') {
+        state.hdArtEnabled = data.hd;
+        try { localStorage.setItem('qv_hd_art', data.hd ? '1' : '0'); } catch (_) {}
         applied++;
       }
       if (typeof data.isZoomed === 'boolean') {
@@ -3643,7 +3718,6 @@
         applied++;
       }
 
-      // 路徑 B：相容僅含 Android entries 的舊版安卓設定碼
       if (applied === 0 && data.entries && typeof data.entries === 'object') {
         const mapVal = (k) => {
           const item = data.entries[k];
@@ -3685,44 +3759,6 @@
             }
           }
         }
-        const bgPatch = {};
-        if (mapVal('bg_enabled') !== undefined) bgPatch.enabled = Boolean(mapVal('bg_enabled'));
-        if (mapVal('bg_blur') !== undefined) bgPatch.blurDp = Number(mapVal('bg_blur'));
-        if (mapVal('bg_darkness') !== undefined) bgPatch.darkness = Number(mapVal('bg_darkness'));
-        if (mapVal('bg_zoom') !== undefined) bgPatch.zoom = Number(mapVal('bg_zoom'));
-        if (mapVal('bg_panX') !== undefined) bgPatch.panX = Number(mapVal('bg_panX'));
-        if (mapVal('bg_panY') !== undefined) bgPatch.panY = Number(mapVal('bg_panY'));
-        if (Object.keys(bgPatch).length) { saveBg(bgPatch); applied++; }
-
-        const biPatch = {};
-        if (mapVal('burnin_enabled') !== undefined) biPatch.enabled = Boolean(mapVal('burnin_enabled'));
-        if (mapVal('burnin_brightness') !== undefined) biPatch.idleBrightness = Number(mapVal('burnin_brightness'));
-        if (mapVal('burnin_pure_black') !== undefined) biPatch.pureBlackIdle = Boolean(mapVal('burnin_pure_black'));
-        if (Object.keys(biPatch).length) { saveBurnIn(biPatch); applied++; }
-
-        const dsPatch = {};
-        if (mapVal('disc_sheen_breath') !== undefined) dsPatch.sheenBreath = Boolean(mapVal('disc_sheen_breath'));
-        if (mapVal('disc_translucent_vinyl') !== undefined) dsPatch.translucentVinyl = Boolean(mapVal('disc_translucent_vinyl'));
-        if (mapVal('disc_deadwax_arc') !== undefined) dsPatch.deadWaxArc = Boolean(mapVal('disc_deadwax_arc'));
-        if (mapVal('disc_deadwax_mode') !== undefined) dsPatch.deadWaxMode = String(mapVal('disc_deadwax_mode'));
-        if (mapVal('disc_deadwax_custom') !== undefined) dsPatch.deadWaxCustom = String(mapVal('disc_deadwax_custom'));
-        if (Object.keys(dsPatch).length) { saveDiscStyle(dsPatch); applied++; }
-
-        const gPatch = {};
-        if (mapVal('gesture_disc_scrub') !== undefined) gPatch.discScrubEnabled = Boolean(mapVal('gesture_disc_scrub'));
-        if (mapVal('gesture_tonearm_scrub') !== undefined) gPatch.tonearmScrubEnabled = Boolean(mapVal('gesture_tonearm_scrub'));
-        if (mapVal('gesture_disc_sec_per_rev') !== undefined) gPatch.discScrubSecPerRev = Number(mapVal('gesture_disc_sec_per_rev'));
-        if (mapVal('gesture_haptics_enabled') !== undefined) gPatch.hapticsEnabled = Boolean(mapVal('gesture_haptics_enabled'));
-        if (mapVal('gesture_haptic_strength') !== undefined) gPatch.hapticStrength = Number(mapVal('gesture_haptic_strength'));
-        if (Object.keys(gPatch).length) { saveGesture(gPatch); applied++; }
-
-        const tid = mapVal('theme_id');
-        if (typeof tid === 'string' && THEME_PRESETS.some((p) => p.id === tid)) {
-          state.selectedThemeId = tid;
-          try { localStorage.setItem('qv_theme_id', tid); } catch (_) {}
-          updateThemeTarget();
-          applied++;
-        }
       }
 
       if (applied === 0) return false;
@@ -3759,7 +3795,7 @@
 
     const hint = document.createElement('div');
     hint.className = 'num-modal-hint';
-    hint.textContent = '支援安卓與網頁版 QV1 互通';
+    hint.textContent = '支援 QV2 壓縮短碼，安卓與網頁互通';
 
     headText.append(title, hint);
     headLeft.append(badge, headText);
@@ -3775,7 +3811,7 @@
 
     const textarea = document.createElement('textarea');
     textarea.className = 'num-modal-textarea';
-    textarea.placeholder = '貼上 QV1:... 備份設定碼';
+    textarea.placeholder = '貼上 QV2:... 或 QV1:... 設定碼';
     textarea.spellcheck = false;
 
     pasteBtn.addEventListener('click', async () => {
@@ -3811,8 +3847,8 @@
     actions.append(cancelBtn, okBtn);
 
     const close = () => overlay.remove();
-    const commit = () => {
-      const ok = importPresetCode(textarea.value);
+    const commit = async () => {
+      const ok = await importPresetCode(textarea.value);
       close();
       if (ok) {
         showToast('已成功匯入全部排版與外觀設定！');
@@ -4182,10 +4218,10 @@
       exportBtn.className = 'preset-pill-btn';
       exportBtn.innerHTML = `${COPY_ICON_SVG}<span>複製設定碼</span>`;
       exportBtn.addEventListener('click', async () => {
-        const code = exportPresetCode();
+        const code = await exportPresetCode();
         try {
           await navigator.clipboard.writeText(code);
-          showToast('已複製設定碼（安卓與網頁互通）');
+          showToast('已複製壓縮設定碼（QV2，雙端互通）');
         } catch (_) {
           window.prompt('請手動複製以下設定碼：', code);
         }
