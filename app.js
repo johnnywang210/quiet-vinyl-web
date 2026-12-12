@@ -481,7 +481,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v30';
+  const APP_VERSION = 'web-v31';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -1573,9 +1573,14 @@
       slot.style.transformOrigin = `${originX}% 50%`;
     }
 
-    // 主句固定預留完整兩行高度，單行居中顯示、長歌詞折行時整體舞台高度不變，絕不往上擠壓
+    // 外框固定預留主句兩行高度（絕不往上擠壓），內部依實際 1/2 行高靠上緊湊排列
+    const activeSlot = state.lyricSlotMap.get(activeIdx);
+    const activeMeasuredH = activeSlot ? activeSlot.offsetHeight : (baseFontPx * 1.34);
+    const isActiveTwoLine = activeMeasuredH > baseFontPx * 1.9;
+
     const hPrev = baseFontPx * 1.24 * 0.76;
-    const hCurr = baseFontPx * 2.58;
+    const hCurr = baseFontPx * (isActiveTwoLine ? 2.58 : 1.28);
+    const hCurrReserved = baseFontPx * 2.58;
     const hNext = baseFontPx * 1.24 * 0.76;
     const hNext2 = baseFontPx * 1.24 * 0.56;
     const gapBottom = gap * 0.85;
@@ -1584,7 +1589,7 @@
     const yCurr = hPrev + gap + hCurr / 2;
     const yNext = hPrev + gap + hCurr + gap + hNext / 2;
     const yNext2 = hPrev + gap + hCurr + gap + hNext + gapBottom + hNext2 / 2;
-    const totalStageH = hPrev + gap + hCurr + gap + hNext + gapBottom + hNext2;
+    const totalStageH = hPrev + gap + hCurrReserved + gap + hNext + gapBottom + hNext2;
 
     lyricsStage.style.height = `${totalStageH.toFixed(1)}px`;
 
