@@ -19,7 +19,7 @@
     <!-- 主畫布：背景毛玻璃 + 黑膠旋轉 + 1:1 消光極簡唱臂 -->
     <canvas id="stageCanvas"></canvas>
 
-    <!-- 播放器單一等比縮放舞台（與安卓 LocalDensity 1:1 同步） -->
+    <!-- 播放器單一等比縮放舞台（與Android LocalDensity 1:1 同步） -->
     <div id="playerStage">
     <!-- 歌名與歌手層（長按／右鍵開啟排版工作台） -->
     <div id="titleLayer" class="ui-layer">
@@ -83,14 +83,14 @@
 
     </div>
 
-    <!-- 統一防燒屏調暗遮罩（單層覆蓋全畫面，確保唱片與封面永不分層） -->
+    <!-- 統一防烙印調暗遮罩（單層覆蓋全畫面，確保唱片與封面永不分層） -->
     <div id="dimOverlay"></div>
 
     <!-- 排版工作台（長按／右鍵歌名喚出） -->
     <div id="layoutPanel" class="panel-overlay hidden dock-bottom">
       <div class="m3-panel" id="layoutPanelCard">
         <div class="panel-header">
-          <span id="layoutPanelTitle" class="panel-title">排版 · 直屏經典</span>
+          <span id="layoutPanelTitle" class="panel-title">排版 · 直向經典</span>
           <div class="panel-actions">
             <button id="resetLayoutBtn" class="panel-icon-btn" type="button" aria-label="重置目前分頁" title="重置目前分頁">
               <svg viewBox="0 0 24 24" class="panel-action-icon" aria-hidden="true">
@@ -162,7 +162,7 @@
       </div>
     </div>
 
-    <!-- 外觀與護屏面板（長按／右鍵唱臂喚出） -->
+    <!-- 外觀與護螢幕面板（長按／右鍵唱臂喚出） -->
     <div id="appearancePanel" class="panel-overlay hidden dock-bottom">
       <div class="m3-panel" id="appearancePanelCard">
         <div class="panel-header">
@@ -186,7 +186,7 @@
             </button>
           </div>
         </div>
-        <div class="expressive-tab-bar" id="appearanceTabs" role="tablist" aria-label="外觀與護屏分類">
+        <div class="expressive-tab-bar" id="appearanceTabs" role="tablist" aria-label="外觀與護螢幕分類">
           <button class="expressive-tab selected" data-tab="0" type="button" aria-label="背景" aria-selected="true">
             <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
               <rect x="4" y="5" width="16" height="14" rx="3.4" fill="none" stroke="currentColor" stroke-width="2.1" />
@@ -208,7 +208,7 @@
               <circle cx="6.6" cy="12" r="2.2" fill="currentColor" />
             </svg>
           </button>
-          <button class="expressive-tab" data-tab="2" type="button" aria-label="護屏" aria-selected="false">
+          <button class="expressive-tab" data-tab="2" type="button" aria-label="護螢幕" aria-selected="false">
             <svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true">
               <path d="M12 3.8L18.4 6.5V11.8C18.4 16.0 15.6 19.6 12 20.8C8.4 19.6 5.6 16.0 5.6 11.8V6.5L12 3.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
               <circle cx="12" cy="12" r="2.1" fill="currentColor" opacity="0.82" />
@@ -275,6 +275,61 @@
           <span>長按／右鍵唱臂：背景與連線</span>
           <span>長按／右鍵歌名：排版微調</span>
         </div>
+      </div>
+    </div>
+
+    <!-- 首次開啟／設定頁極簡手勢教學彈窗 -->
+    <div id="guideOverlay" class="guide-overlay hidden" role="dialog" aria-modal="true">
+      <div class="guide-card" id="guideCard">
+        <div class="guide-head">
+          <span class="setup-brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4.2" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </span>
+          <div id="guideTitle" class="guide-title">Quiet Vinyl 手勢指南</div>
+        </div>
+        <p id="guideSubtitle" class="guide-subtitle">所有設定都藏在極簡手勢裡，隨時可在「唱臂 → 設定」重看</p>
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+            </span>
+            <div class="guide-text">
+              <div id="guideDiscTitle" class="guide-item-title">長按／雙擊唱片</div>
+              <div id="guideDiscDesc" class="guide-item-desc">切換經典模式與無邊框放大模式</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 7.5L8.5 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7.2 17.5L10 19.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </span>
+            <div class="guide-text">
+              <div id="guideArmTitle" class="guide-item-title">長按／右鍵唱臂</div>
+              <div id="guideArmDesc" class="guide-item-desc">開啟背景、盤面質感、配色、防烙印、連線與語言設定</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 6.5H19M12 6.5V18.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+            </span>
+            <div class="guide-text">
+              <div id="guideTitleTitle" class="guide-item-title">長按／右鍵歌名</div>
+              <div id="guideTitleDesc" class="guide-item-desc">開啟排版工作台，微調元件位置、大小與同步歌詞</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M18.5 8.5A7.5 7.5 0 1 0 19.2 14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="15.5,8.5 18.8,8.5 18.8,5.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="guide-text">
+              <div id="guideScrubTitle" class="guide-item-title">拖曳唱臂／搓轉唱片</div>
+              <div id="guideScrubDesc" class="guide-item-desc">直接落針跳轉或像 DJ 轉盤般畫圓調整播放進度</div>
+            </div>
+          </div>
+        </div>
+        <button id="guideDismissBtn" class="primary-btn" type="button">開始使用</button>
       </div>
     </div>
 

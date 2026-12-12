@@ -214,12 +214,12 @@
   // 2. 六組獨立螢幕排版設定與持久化（1:1 移植自 LayoutSettings.kt）
   // =========================================================================
   const PROFILES = {
-    square_classic: { name: '外屏經典', tonearmAngleDeg: 318 },
-    square_zoomed:  { name: '外屏放大', tonearmAngleDeg: 148 },
-    tall_classic:   { name: '直屏經典', tonearmAngleDeg: 318 },
-    tall_zoomed:    { name: '直屏放大', tonearmAngleDeg: 212 },
-    land_classic:   { name: '橫屏經典', tonearmAngleDeg: 320 },
-    land_zoomed:    { name: '橫屏放大', tonearmAngleDeg: 18 }
+    square_classic: { name: '外螢幕經典', tonearmAngleDeg: 318 },
+    square_zoomed:  { name: '外螢幕放大', tonearmAngleDeg: 148 },
+    tall_classic:   { name: '直向經典', tonearmAngleDeg: 318 },
+    tall_zoomed:    { name: '直向放大', tonearmAngleDeg: 212 },
+    land_classic:   { name: '橫向經典', tonearmAngleDeg: 320 },
+    land_zoomed:    { name: '橫向放大', tonearmAngleDeg: 18 }
   };
 
   const ZOOM_ANCHORS = [
@@ -577,7 +577,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v38';
+  const APP_VERSION = 'v1.0.0';
 
   // =========================================================================
   // 0.5. 雙語在地化系統（繁體中文 / English / 跟隨系統）
@@ -604,24 +604,24 @@
       resetLabels: ['重置唱片位置', '重置唱臂設定', '重置歌名設定', '重置按鍵與進度條', '重置歌詞設定', '重置互動設定'],
       resetProgress: '重置進度條',
       resetCurrentTab: '重置目前分頁',
-      tabNames: ['背景', '配色', '護屏', '連線', '盤面', '設定'],
+      tabNames: ['背景', '配色', '護螢幕', '連線', '盤面', '設定'],
       resetBg: '重置背景',
       resetDisc: '重置盤面',
       albumBackdrop: '專輯背景',
       bgSub: ['質感', '取景比例'],
       bgOledHint: '目前為純黑 OLED 模式，開啟後可將專輯封面設為清晰或毛玻璃背景',
       hdAlbumArt: '清晰專輯封面 (1000×1000)',
-      hdArtOnHint: '已開啟外部高清封面；若遇單曲封面與 Spotify 不同，關閉即可切回原版',
-      hdArtOffHint: '目前使用 Spotify 原版封面；開啟可自動補抓 1000×1000 高清封面',
+      hdArtOnHint: '已開啟外部高畫質封面；若遇單曲封面與 Spotify 不同，關閉即可切回原版',
+      hdArtOffHint: '目前使用 Spotify 原版封面；開啟可自動補抓 1000×1000 高畫質封面',
       themePrefix: '主題與玻璃色 · ',
-      burnInGuard: '防燒屏保護',
+      burnInGuard: '防烙印保護',
       preview3s: '預覽 3 秒',
       restoreBrightness: '恢復亮度',
       pureBlackIdle: '待機退回純黑背景',
       burnInOnSeekOnly: '閒置 12 秒後統一壓低畫面亮度、隱藏進度條並啟動像素微移，防止 OLED 烙印且保留色彩一體感',
       burnInOnFull: '閒置 12 秒後統一壓低畫面亮度、隱藏按鈕並啟動像素微移，防止 OLED 烙印且保留色彩一體感',
-      burnInOffSeekOnly: '已關閉防燒屏：維持完整亮度與常駐顯示，適合當作桌搭擺設',
-      burnInOffFull: '已關閉防燒屏：維持完整亮度與常駐按鈕，適合當作桌搭擺設',
+      burnInOffSeekOnly: '已關閉防烙印：維持完整亮度與常駐顯示，適合當作桌搭擺設',
+      burnInOffFull: '已關閉防烙印：維持完整亮度與常駐按鈕，適合當作桌搭擺設',
       vinylFinish: '黑膠盤面質感',
       deadWaxEtching: '空白蠟區刻字',
       sheenBreath: '對角光效微幅呼吸',
@@ -657,7 +657,7 @@
       unitOff: '無',
       unitSec: '秒',
       importTitle: '匯入設定碼',
-      importSubtitle: '支援 QV2 壓縮短碼，安卓與網頁互通',
+      importSubtitle: '支援 QV2 壓縮短碼，Android與網頁互通',
       pasteClipboard: '貼上剪貼簿',
       importPlaceholder: '貼上 QV2:... 或 QV1:... 設定碼',
       clipboardEmpty: '剪貼簿目前沒有文字',
@@ -669,6 +669,18 @@
       langZh: '繁體中文',
       langEn: 'English',
       settingsLangHint: '跟隨系統時會依瀏覽器預設語言自動切換；手動切換後立即生效，無需重整',
+      openGestureGuide: '查看手勢使用教學',
+      guideTitle: 'Quiet Vinyl 手勢指南',
+      guideSubtitle: '所有設定都藏在極簡手勢裡，隨時可在「唱臂 → 設定」重看',
+      guideDiscTitle: '長按／雙擊唱片',
+      guideDiscDesc: '切換經典模式與無邊框放大模式',
+      guideArmTitle: '長按／右鍵唱臂',
+      guideArmDesc: '開啟背景、盤面質感、配色、防烙印、連線與語言設定',
+      guideTitleTitle: '長按／右鍵歌名',
+      guideTitleDesc: '開啟排版工作台，微調元件位置、大小與同步歌詞',
+      guideScrubTitle: '拖曳唱臂／搓轉唱片',
+      guideScrubDesc: '直接落針跳轉或像 DJ 轉盤般畫圓調整播放進度',
+      guideGotIt: '開始使用',
       toastRedirectCopied: '已複製 Redirect URI',
       toastRedirectManual: '請手動選取複製上方網址',
       toastDemoEntered: '已進入展示模式（長按唱臂可隨時改連 Spotify）',
@@ -695,13 +707,13 @@
         blur: '模糊', dark: '暗度', bright: '亮度', seekGrp: '進度條', ctrlGrp: '控制按鍵'
       },
       themes: {
-        ocean: '深海藍', mono: '純白銀', gold: '香檳金', sage: '鼠尾草綠',
+        ocean: '深海藍', mono: '純白銀', gold: '香檳金', mint: '鼠尾草綠',
         lavender: '霧薰衣草', rose: '柔霧玫瑰', crimson: '復古緋紅', dynamic: '專輯取色'
       },
       profiles: {
-        square_classic: '外屏經典', square_zoomed: '外屏放大',
-        tall_classic: '直屏經典', tall_zoomed: '直屏放大',
-        land_classic: '橫屏經典', land_zoomed: '橫屏放大'
+        square_classic: '外螢幕經典', square_zoomed: '外螢幕放大',
+        tall_classic: '直向經典', tall_zoomed: '直向放大',
+        land_classic: '橫向經典', land_zoomed: '橫向放大'
       },
       anchors: {
         auto: '自動', top_left: '左上', top_right: '右上', left: '左側', right: '右側', bottom: '底部'
@@ -794,6 +806,18 @@
       langZh: '繁體中文',
       langEn: 'English',
       settingsLangHint: 'System mode follows your browser locale automatically. Changes apply instantly.',
+      openGestureGuide: 'Gesture Guide',
+      guideTitle: 'Quiet Vinyl Gestures',
+      guideSubtitle: 'Everything is hidden behind minimalist gestures. Reopen anytime in Tonearm → Settings.',
+      guideDiscTitle: 'Hold or Double-tap Disc',
+      guideDiscDesc: 'Toggle between Classic and borderless Zoom mode',
+      guideArmTitle: 'Hold / Right-click Tonearm',
+      guideArmDesc: 'Open backdrop, vinyl finish, themes, OLED guard, connection & language',
+      guideTitleTitle: 'Hold / Right-click Title',
+      guideTitleDesc: 'Open layout studio to fine-tune positions, sizes & synced lyrics',
+      guideScrubTitle: 'Drag Tonearm / Spin Disc',
+      guideScrubDesc: 'Drop the needle or scratch the disc to seek smoothly',
+      guideGotIt: 'Get Started',
       toastRedirectCopied: 'Redirect URI copied',
       toastRedirectManual: 'Please copy the URL above manually',
       toastDemoEntered: 'Entered Demo Mode (hold tonearm to connect Spotify)',
@@ -820,7 +844,7 @@
         blur: 'Blur', dark: 'Dimming', bright: 'Idle Brightness', seekGrp: 'Progress Bar', ctrlGrp: 'Controls'
       },
       themes: {
-        ocean: 'Deep Ocean', mono: 'Pure Silver', gold: 'Champagne Gold', sage: 'Sage Green',
+        ocean: 'Deep Ocean', mono: 'Pure Silver', gold: 'Champagne Gold', mint: 'Sage Green',
         lavender: 'Misty Lavender', rose: 'Dusty Rose', crimson: 'Vintage Crimson', dynamic: 'Album Accent'
       },
       profiles: {
@@ -871,6 +895,18 @@
       hints[1].textContent = t.hintArm;
       hints[2].textContent = t.hintTitle;
     }
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('guideTitle', t.guideTitle);
+    setTxt('guideSubtitle', t.guideSubtitle);
+    setTxt('guideDiscTitle', t.guideDiscTitle);
+    setTxt('guideDiscDesc', t.guideDiscDesc);
+    setTxt('guideArmTitle', t.guideArmTitle);
+    setTxt('guideArmDesc', t.guideArmDesc);
+    setTxt('guideTitleTitle', t.guideTitleTitle);
+    setTxt('guideTitleDesc', t.guideTitleDesc);
+    setTxt('guideScrubTitle', t.guideScrubTitle);
+    setTxt('guideScrubDesc', t.guideScrubDesc);
+    setTxt('guideDismissBtn', t.guideGotIt);
     if (typeof state !== 'undefined' && state.track && state.track.key === 'waiting') {
       state.track.title = t.waitingTitle;
       state.track.artist = state.mode === 'spotify' ? t.waitingAnyDevice : t.waitingSubtitle;
@@ -880,16 +916,29 @@
   }
 
 
-  const PREVIEW_LYRICS = {
+  const PREVIEW_LYRICS_ZH = {
     isSynced: true,
     isPreview: true,
     lines: [
-      { timeMs: 0, text: 'Never gonna give you up' },
-      { timeMs: 3000, text: 'Never gonna let you down' },
-      { timeMs: 6000, text: 'Never gonna run around and desert you' },
+      { timeMs: 0, text: '一個學測牲' },
+      { timeMs: 3000, text: '心血來潮在學測前48天' },
+      { timeMs: 6000, text: '搓了這個app' },
       { timeMs: 9000, text: APP_VERSION }
     ]
   };
+  const PREVIEW_LYRICS_EN = {
+    isSynced: true,
+    isPreview: true,
+    lines: [
+      { timeMs: 0, text: 'A high school senior,' },
+      { timeMs: 3000, text: '48 days before entrance exams,' },
+      { timeMs: 6000, text: 'Built this app on a whim.' },
+      { timeMs: 9000, text: APP_VERSION }
+    ]
+  };
+  function getPreviewLyrics() {
+    return isEnglishActive() ? PREVIEW_LYRICS_EN : PREVIEW_LYRICS_ZH;
+  }
 
   const DEMO_LYRICS_MAP = {
     demo_1: {
@@ -1106,7 +1155,7 @@
   // =========================================================================
   // 5. Spotify Web API PKCE 授權與播放控制（零後端、純 HTTPS）
   // =========================================================================
-  const DEFAULT_CLIENT_ID = '121a8e1b2a7f4d0bbe6c9957539f5356';
+  const DEFAULT_CLIENT_ID = '';
   const REDIRECT_URI = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
   const SPOTIFY_SCOPES = 'user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing';
 
@@ -1396,7 +1445,7 @@
     outgoingScale: 1,
     slideProgress: 1,
 
-    // 黑膠旋轉（含物理慣性啟停速度與落針觸覺狀態）與防燒屏
+    // 黑膠旋轉（含物理慣性啟停速度與落針觸覺狀態）與防烙印
     rotationDeg: 0,
     spinSpeed: 0,
     wasTonearmLanded: false,
@@ -1589,7 +1638,7 @@
     const compact = isSquare || isLandscape;
     const zoomed = state.isZoomed;
 
-    // 全局單一等比畫布縮放（Canvas Scaler，與安卓 0.17.03 LocalDensity 完全一致）
+    // 全局單一等比畫布縮放（Canvas Scaler，與Android 0.17.03 LocalDensity 完全一致）
     const refW = isSquare ? 380 : (isLandscape ? 900 : 412);
     const refH = isSquare ? 380 : (isLandscape ? 412 : 900);
     const rw = realW / refW;
@@ -1761,7 +1810,7 @@
     }
 
     const lyricsEnabledNow = t.lyricsEnabled !== false;
-    const hasActiveLyricsNow = !!(state.lyricsData || (state.showLayoutPanel ? PREVIEW_LYRICS : null));
+    const hasActiveLyricsNow = !!(state.lyricsData || (state.showLayoutPanel ? getPreviewLyrics() : null));
     const isLyricsLayoutOpen = lyricsEnabledNow && hasActiveLyricsNow;
     const profileClosedDelta = lyricsClosedDeltaFor(profileKey, rawAnchor);
 
@@ -1931,7 +1980,7 @@
   }
 
   function updateLyricsView(meta, cur, normBias, availW, justify, textAlign) {
-    const activeData = state.lyricsData || (state.showLayoutPanel ? PREVIEW_LYRICS : null);
+    const activeData = state.lyricsData || (state.showLayoutPanel ? getPreviewLyrics() : null);
     const openP = clamp(typeof cur.lyricsOpenP === 'number' ? cur.lyricsOpenP : (meta.isLyricsLayoutOpen ? 1 : 0), 0, 1);
     const visibleAlpha = state.isSwitchingTrack ? 0 : openP;
 
@@ -3093,7 +3142,7 @@
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFramePerf) / 1000));
     lastFramePerf = now;
 
-    // 1. 檢查 12 秒閒置防燒屏
+    // 1. 檢查 12 秒閒置防烙印
     const anyPanel = state.showLayoutPanel || state.showAppearancePanel || state.mode === 'setup';
     if (state.burnInConfig.enabled && state.track.isPlaying && !state.isDraggingSeek && !anyPanel) {
       if (!state.isIdle && (Date.now() - state.lastTouchMs) >= 12000) {
@@ -3191,7 +3240,7 @@
     }
     if (themeChanged) applyThemeCss(state.themeCurr);
 
-    // 6. 防燒屏像素微移平滑
+    // 6. 防烙印像素微移平滑
     const shiftRate = Math.min(1, dt * 2.5);
     state.shiftX += (state.shiftTargetX - state.shiftX) * shiftRate;
     state.shiftY += (state.shiftTargetY - state.shiftY) * shiftRate;
@@ -3265,7 +3314,7 @@
       stepSpring(sp.deltaSeek, meta.deltaSeek, stiff, damp, dt);
       stepSpring(sp.deltaTitle, meta.deltaTitle, stiff, damp, dt);
       stepSpring(sp.deltaTitleScale, meta.deltaTitleScale, stiff, damp, dt, 0.0005);
-      // 獨立固定節奏的歌詞展開／收起彈簧（與安卓端 1:1 相同物理曲線）
+      // 獨立固定節奏的歌詞展開／收起彈簧（與Android端 1:1 相同物理曲線）
       stepSpring(sp.lyricsOpen, meta.isLyricsLayoutOpen ? 1 : 0, 52, 0.95, dt, 0.0005);
       stepSpring(sp.controlsScale, meta.controlsScale, stiff, damp, dt, 0.0005);
       stepSpring(sp.lyricsBottom, meta.lyricsBottom, stiff, damp, dt);
@@ -4063,13 +4112,33 @@
     return new Uint8Array(ab);
   }
 
+  const MAX_DECOMPRESSED_BYTES = 65536;
+
   async function gunzipBytes(bytes) {
     const ds = new DecompressionStream('gzip');
     const writer = ds.writable.getWriter();
     writer.write(bytes);
     writer.close();
-    const ab = await new Response(ds.readable).arrayBuffer();
-    return new TextDecoder().decode(ab);
+    const reader = ds.readable.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_DECOMPRESSED_BYTES) {
+        try { await reader.cancel(); } catch (_) {}
+        throw new Error('Preset code exceeds maximum safe size');
+      }
+      chunks.push(value);
+    }
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.byteLength;
+    }
+    return new TextDecoder().decode(merged);
   }
 
   function compactTuningObj(t) {
@@ -4417,7 +4486,7 @@
     requestAnimationFrame(() => textarea.focus());
   }
 
-  // 渲染「外觀與護屏面板」
+  // 渲染「外觀與護螢幕面板」
   function saveBg(patch) {
     state.bgConfig = { ...state.bgConfig, ...patch };
     try { localStorage.setItem('qv_bg_config', JSON.stringify(state.bgConfig)); } catch (_) {}
@@ -4437,7 +4506,7 @@
     syncIdleVisuals();
   }
 
-  const APPEARANCE_TAB_NAMES = ['背景', '配色', '護屏', '連線', '盤面'];
+  const APPEARANCE_TAB_NAMES = ['背景', '配色', '護螢幕', '連線', '盤面'];
 
   function renderAppearancePanel() {
     const loc = L();
@@ -4558,7 +4627,7 @@
       });
       appearanceBody.append(title, grid);
     } else if (state.appearanceTab === 2) {
-      // 護屏分頁
+      // 護螢幕分頁
       const topRow = document.createElement('div');
       topRow.className = 'row-between';
 
@@ -4734,7 +4803,18 @@
       langHint.className = 'hint-text';
       langHint.textContent = loc.settingsLangHint;
 
-      appearanceBody.append(langLbl, langRow, langHint);
+      const guideBtn = document.createElement('button');
+      guideBtn.type = 'button';
+      guideBtn.className = 'secondary-btn';
+      guideBtn.textContent = loc.openGestureGuide;
+      guideBtn.addEventListener('click', () => {
+        registerTouch();
+        if (navigator.vibrate) navigator.vibrate(10);
+        closeAllPanels();
+        openGestureGuide();
+      });
+
+      appearanceBody.append(langLbl, langRow, langHint, guideBtn);
     } else {
       // 連線與分享分頁
       const info = document.createElement('p');
@@ -4842,7 +4922,7 @@
 
   function syncDefaultPanelDock(panelEl, dockBtnEl, isLayout) {
     const isLandPanel = state.vw > state.vh && state.vw >= 500;
-    const defaultTop = !isLandPanel; // 豎屏預設至上，橫屏預設靠右
+    const defaultTop = !isLandPanel; // 直向預設至上，橫向預設靠右
     if (isLayout) state.layoutDockTop = defaultTop;
     else state.appearanceDockTop = defaultTop;
     panelEl.classList.toggle('dock-top', defaultTop);
@@ -5322,6 +5402,7 @@
     syncTierUi();
     loadDemoTrack(0, 1);
     showToast(L().toastDemoEntered);
+    setTimeout(maybeShowFirstLaunchGuide, 260);
   });
 
   // 全域觸控與鍵盤快捷鍵（Windows / Mac 桌搭超順手）
@@ -5348,7 +5429,7 @@
     }
   });
 
-  // 防燒屏 40 秒像素微移定時器
+  // 防烙印 40 秒像素微移定時器
   setInterval(() => {
     const anyPanel = state.showLayoutPanel || state.showAppearancePanel;
     if (anyPanel || !state.burnInConfig.enabled) {
@@ -5383,6 +5464,43 @@
   // =========================================================================
   async function init() {
     resizeCanvas();
+    
+  const guideOverlay = $('guideOverlay');
+  const guideCard = $('guideCard');
+  const guideDismissBtn = $('guideDismissBtn');
+
+  function openGestureGuide() {
+    if (!guideOverlay) return;
+    applyStaticLocale();
+    guideOverlay.classList.remove('hidden');
+  }
+
+  function closeGestureGuide(markSeen = true) {
+    if (!guideOverlay) return;
+    guideOverlay.classList.add('hidden');
+    if (markSeen) {
+      try { localStorage.setItem('qv_seen_guide_v1', '1'); } catch (_) {}
+    }
+  }
+
+  function maybeShowFirstLaunchGuide() {
+    if (localStorage.getItem('qv_seen_guide_v1') === '1') return;
+    if (setupOverlay && !setupOverlay.classList.contains('hidden')) return;
+    openGestureGuide();
+  }
+
+  if (guideDismissBtn) {
+    guideDismissBtn.addEventListener('click', () => {
+      registerTouch();
+      closeGestureGuide(true);
+    });
+  }
+  if (guideOverlay) {
+    guideOverlay.addEventListener('click', (e) => {
+      if (e.target === guideOverlay) closeGestureGuide(true);
+    });
+  }
+
     applyStaticLocale();
     updateThemeTarget();
     state.themeCurr = Object.fromEntries(COLOR_KEYS.map((k) => [k, [...state.themeTarget[k]]]));
@@ -5402,6 +5520,7 @@
     }
 
     syncTierUi();
+    setTimeout(maybeShowFirstLaunchGuide, 450);
     requestAnimationFrame(tick);
   }
 
