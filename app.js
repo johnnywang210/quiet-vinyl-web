@@ -481,7 +481,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v31';
+  const APP_VERSION = 'web-v32';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -3311,13 +3311,13 @@
 
     const sw = state.vw;
     const sh = state.vh;
-    const discMaxX = Math.max(160, sw * 0.65);
+    const discMaxX = Math.max(160, sw * 0.60);
     const discMaxY = Math.max(180, sh * 0.65);
-    const titleRangeY = Math.max(220, sh * 0.78);
-    const seekMinY = -Math.max(120, sh * 0.35);
-    const seekMaxY = Math.max(240, sh * 0.90);
-    const ctrlMinY = -Math.max(100, sh * 0.30);
-    const ctrlMaxY = Math.max(240, sh * 0.92);
+    const titleRangeY = Math.max(200, sh * 0.72);
+    const seekMinY = -Math.max(180, sh * 0.68);
+    const seekMaxY = Math.max(180, sh * 0.68);
+    const ctrlMinY = -Math.max(180, sh * 0.68);
+    const ctrlMaxY = Math.max(180, sh * 0.68);
     const marginMaxX = Math.max(60, sw * 0.42);
 
     layoutControlsBody.innerHTML = '';
@@ -3415,7 +3415,7 @@
       const lyricsOffsetX = typeof t.lyricsOffsetX === 'number' ? t.lyricsOffsetX : 0;
       const lyricsOffsetY = typeof t.lyricsOffsetY === 'number' ? t.lyricsOffsetY : 0;
       const lyricsMaxX = Math.max(90, sw * 0.48);
-      const lyricsRangeY = Math.max(180, sh * 0.60);
+      const lyricsRangeY = Math.max(200, sh * 0.72);
 
       layoutControlsBody.append(
         createToggleRow('顯示同步歌詞', lyricsEnabled, (val) => { update({ lyricsEnabled: val }); renderLayoutPanel(); })

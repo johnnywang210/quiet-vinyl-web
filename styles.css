@@ -334,7 +334,7 @@ html, body {
 .m3-panel {
   pointer-events: auto;
   width: 100%;
-  max-width: 376px;
+  max-width: 344px;
   display: flex;
   flex-direction: column;
   background: color-mix(in srgb, var(--surface) 96%, transparent);
@@ -1418,4 +1418,26 @@ html, body {
 
 .is-ios .toast {
   top: calc(env(safe-area-inset-top, 0px) + 52px);
+}
+
+/* 橫屏精簡側邊停靠（至左／至右，保留大片預覽畫面） */
+@media (orientation: landscape) and (min-width: 500px) {
+  .panel-overlay.dock-bottom {
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .panel-overlay.dock-top {
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .m3-panel {
+    max-width: 308px;
+    border-radius: 26px;
+  }
+  .panel-icon-btn .panel-action-icon.dock-arrow {
+    transform: rotate(-90deg);
+  }
+  .panel-icon-btn.docked-top .panel-action-icon.dock-arrow {
+    transform: rotate(90deg);
+  }
 }
