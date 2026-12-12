@@ -577,7 +577,308 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v37';
+  const APP_VERSION = 'web-v38';
+
+  // =========================================================================
+  // 0.5. 雙語在地化系統（繁體中文 / English / 跟隨系統）
+  // =========================================================================
+  const I18N = {
+    zh: {
+      waitingTitle: '等待播放中',
+      waitingSubtitle: '請在 Spotify 開啟音樂播放',
+      waitingAnyDevice: '請在 Spotify 任一裝置開始播放音樂',
+      unknownTrack: '未知曲目',
+      demoSuffix: '展示模式',
+      setupDesc: '連接你的 Spotify 帳號，把 iPhone、iPad 或 Windows 變成 OLED 極簡黑膠唱機。',
+      clientIdPlaceholder: '貼上 32 碼 Client ID',
+      redirectUriHead: 'Redirect URI（貼進 Spotify 後台）',
+      copyShort: '複製',
+      spotifyLoginBtn: '使用 Spotify 登入',
+      demoModeBtn: '先免登入預覽畫面（展示模式）',
+      hintDisc: '長按／雙擊唱片：放大模式',
+      hintArm: '長按／右鍵唱臂：外觀與設定',
+      hintTitle: '長按／右鍵歌名：排版微調',
+      catNames: ['唱片', '唱臂', '歌名', '按鍵', '歌詞', '互動'],
+      catProgress: '進度',
+      catLayoutFallback: '排版',
+      resetLabels: ['重置唱片位置', '重置唱臂設定', '重置歌名設定', '重置按鍵與進度條', '重置歌詞設定', '重置互動設定'],
+      resetProgress: '重置進度條',
+      resetCurrentTab: '重置目前分頁',
+      tabNames: ['背景', '配色', '護屏', '連線', '盤面', '設定'],
+      resetBg: '重置背景',
+      resetDisc: '重置盤面',
+      albumBackdrop: '專輯背景',
+      bgSub: ['質感', '取景比例'],
+      bgOledHint: '目前為純黑 OLED 模式，開啟後可將專輯封面設為清晰或毛玻璃背景',
+      hdAlbumArt: '清晰專輯封面 (1000×1000)',
+      hdArtOnHint: '已開啟外部高清封面；若遇單曲封面與 Spotify 不同，關閉即可切回原版',
+      hdArtOffHint: '目前使用 Spotify 原版封面；開啟可自動補抓 1000×1000 高清封面',
+      themePrefix: '主題與玻璃色 · ',
+      burnInGuard: '防燒屏保護',
+      preview3s: '預覽 3 秒',
+      restoreBrightness: '恢復亮度',
+      pureBlackIdle: '待機退回純黑背景',
+      burnInOnSeekOnly: '閒置 12 秒後統一壓低畫面亮度、隱藏進度條並啟動像素微移，防止 OLED 烙印且保留色彩一體感',
+      burnInOnFull: '閒置 12 秒後統一壓低畫面亮度、隱藏按鈕並啟動像素微移，防止 OLED 烙印且保留色彩一體感',
+      burnInOffSeekOnly: '已關閉防燒屏：維持完整亮度與常駐顯示，適合當作桌搭擺設',
+      burnInOffFull: '已關閉防燒屏：維持完整亮度與常駐按鈕，適合當作桌搭擺設',
+      vinylFinish: '黑膠盤面質感',
+      deadWaxEtching: '空白蠟區刻字',
+      sheenBreath: '對角光效微幅呼吸',
+      translucentVinyl: '半透明彩膠質感',
+      deadWaxArc: '空白蠟區收尾弧線',
+      deadWaxPlaceholder: '輸入刻字內容（如 QUIET VINYL）',
+      connPremium: '目前已連線 Spotify Premium（同步播放狀態＋完整遠端控制）',
+      connFree: '目前已連線 Spotify（純觀賞同步模式）',
+      connDetecting: '目前已連線 Spotify（播歌後自動偵測帳號權限）',
+      connDemo: '目前為離線展示模式，可隨時切換成登入 Spotify 帳號',
+      pureViewMode: '純觀賞模式（隱藏控制按鍵／鎖定進度條）',
+      exitFullscreen: '退出全螢幕（Esc）',
+      enterFullscreen: '進入全螢幕模式（桌搭推薦）',
+      iosFullscreenTip: 'iPhone 請改用 Safari「加入主畫面」即可全螢幕',
+      copyShareLink: '複製朋友免設定分享連結',
+      shareLinkCopied: '已複製分享連結！白名單內的朋友點開就能直接登入',
+      copyPresetBtn: '複製設定碼',
+      importPresetBtn: '匯入設定碼',
+      presetCopiedToast: '已複製壓縮設定碼（QV2，雙端互通）',
+      manualCopyPrompt: '請手動複製以下設定碼：',
+      logoutSpotify: '登出 Spotify / 更換 Client ID',
+      gotoSpotifyLogin: '前往登入 Spotify',
+      toggleTonearm: '顯示極簡唱臂',
+      toggleLyrics: '顯示同步歌詞',
+      toggleDiscScrub: '搓唱片調進度（DJ 轉盤手感）',
+      toggleTonearmScrub: '拖曳唱臂調進度（真實黑膠落針）',
+      toggleHaptics: '落針與搓碟微觸覺回饋',
+      gestureHint: '在唱片畫圓滑動可快轉／倒帶，抓著唱臂內外滑動可直接落針跳轉；皆於放手時送出進度，不影響長按放大與唱臂設定',
+      sliderTip: '點擊直接輸入數值',
+      rangePrefix: '範圍：',
+      cancel: '取消',
+      apply: '套用',
+      unitOff: '無',
+      unitSec: '秒',
+      importTitle: '匯入設定碼',
+      importSubtitle: '支援 QV2 壓縮短碼，安卓與網頁互通',
+      pasteClipboard: '貼上剪貼簿',
+      importPlaceholder: '貼上 QV2:... 或 QV1:... 設定碼',
+      clipboardEmpty: '剪貼簿目前沒有文字',
+      pasteFallback: '請直接在下方輸入框長按貼上',
+      importOk: '已成功匯入全部排版與外觀設定！',
+      importFail: '設定碼格式無效，請確認完整複製',
+      settingsLangTitle: '介面語言',
+      langSystem: '跟隨系統',
+      langZh: '繁體中文',
+      langEn: 'English',
+      settingsLangHint: '跟隨系統時會依瀏覽器預設語言自動切換；手動切換後立即生效，無需重整',
+      toastRedirectCopied: '已複製 Redirect URI',
+      toastRedirectManual: '請手動選取複製上方網址',
+      toastDemoEntered: '已進入展示模式（長按唱臂可隨時改連 Spotify）',
+      toastResetBg: '已重置背景設定',
+      toastResetDisc: '已重置盤面質感設定',
+      toastResetGesture: '已重置互動設定',
+      toastResetPrefix: '已重置',
+      resetTargetNames: ['唱片位置', '唱臂設定', '歌名設定', '進度條設定', '按鍵與進度條', '歌詞設定'],
+      toastClientIdNeeded: '請先貼上 Spotify Client ID',
+      toastHttpsNeeded: 'Spotify 登入需要 HTTPS 安全網址（請先部署到 Netlify Drop）',
+      toastLoginCancelled: '已取消 Spotify 登入',
+      toastAuthExpired: '授權階段已過期，請重新登入',
+      toastLoginSuccess: 'Spotify 連線成功',
+      toastNetError: '網路連線失敗，請稍後再試',
+      toastTokenExpired: 'Spotify 授權已過期，請重新登入',
+      toastNotWhitelisted: '此帳號尚未加入開發者白名單，請確認 Spotify 後台設定',
+      toastSwitchedFree: '已切換為純觀賞同步模式',
+      toastActionUnsupported: '目前播放狀態不支援此操作',
+      toastNoActiveDevice: '找不到活躍播放裝置，請先打開 Spotify 播歌',
+      lbl: {
+        size: '大小', zoom: '縮放', h: '左右', v: '上下', angle: '角度', margin: '邊距',
+        seekY: '進度條上下', seekW: '進度條大小', ctrlY: '按鍵上下', ctrlS: '按鍵大小',
+        alpha: '透明', gap: '間距', weight: '粗細', scrub: '圈速', haptic: '震度',
+        blur: '模糊', dark: '暗度', bright: '亮度', seekGrp: '進度條', ctrlGrp: '控制按鍵'
+      },
+      themes: {
+        ocean: '深海藍', mono: '純白銀', gold: '香檳金', sage: '鼠尾草綠',
+        lavender: '霧薰衣草', rose: '柔霧玫瑰', crimson: '復古緋紅', dynamic: '專輯取色'
+      },
+      profiles: {
+        square_classic: '外屏經典', square_zoomed: '外屏放大',
+        tall_classic: '直屏經典', tall_zoomed: '直屏放大',
+        land_classic: '橫屏經典', land_zoomed: '橫屏放大'
+      },
+      anchors: {
+        auto: '自動', top_left: '左上', top_right: '右上', left: '左側', right: '右側', bottom: '底部'
+      },
+      deadWax: { none: '無', spec: '規格', duration: '曲長', custom: '自訂' }
+    },
+    en: {
+      waitingTitle: 'Waiting to Play',
+      waitingSubtitle: 'Start playback on Spotify',
+      waitingAnyDevice: 'Start playback on any Spotify device',
+      unknownTrack: 'Unknown Track',
+      demoSuffix: 'Demo',
+      setupDesc: 'Connect Spotify to turn your phone, tablet, or desktop into a minimalist OLED turntable.',
+      clientIdPlaceholder: 'Paste 32-char Client ID',
+      redirectUriHead: 'Redirect URI (Spotify Dashboard)',
+      copyShort: 'Copy',
+      spotifyLoginBtn: 'Continue with Spotify',
+      demoModeBtn: 'Try Demo Mode',
+      hintDisc: 'Hold / Double-tap disc: Zoom',
+      hintArm: 'Hold / Right-click tonearm: Appearance & Settings',
+      hintTitle: 'Hold / Right-click title: Layout',
+      catNames: ['Disc', 'Tonearm', 'Title', 'Controls', 'Lyrics', 'Gestures'],
+      catProgress: 'Progress',
+      catLayoutFallback: 'Layout',
+      resetLabels: ['Reset Disc', 'Reset Tonearm', 'Reset Title', 'Reset Controls', 'Reset Lyrics', 'Reset Gestures'],
+      resetProgress: 'Reset Progress Bar',
+      resetCurrentTab: 'Reset Tab',
+      tabNames: ['Backdrop', 'Theme', 'Display', 'Connect', 'Disc', 'Settings'],
+      resetBg: 'Reset Backdrop',
+      resetDisc: 'Reset Disc Finish',
+      albumBackdrop: 'Album Backdrop',
+      bgSub: ['Atmosphere', 'Framing'],
+      bgOledHint: 'Pure OLED black is active. Enable to use album art as a frosted backdrop.',
+      hdAlbumArt: 'HD Album Art (1000×1000)',
+      hdArtOnHint: 'External HD artwork enabled. Turn off to revert if cover differs.',
+      hdArtOffHint: 'Using Spotify artwork. Enable to fetch 1000×1000 HD covers.',
+      themePrefix: 'Theme & Glass · ',
+      burnInGuard: 'OLED Burn-in Guard',
+      preview3s: 'Preview 3s',
+      restoreBrightness: 'Restore',
+      pureBlackIdle: 'Pure Black When Idle',
+      burnInOnSeekOnly: 'Dims display, hides progress bar, and shifts pixels after 12s idle to protect OLED panels.',
+      burnInOnFull: 'Dims display, hides controls, and shifts pixels after 12s idle to protect OLED panels.',
+      burnInOffSeekOnly: 'Burn-in guard is off. Maintains full brightness for desk setup display.',
+      burnInOffFull: 'Burn-in guard is off. Maintains full brightness and persistent controls.',
+      vinylFinish: 'Vinyl Finish',
+      deadWaxEtching: 'Dead-Wax Etching',
+      sheenBreath: 'Subtle Sheen Breathing',
+      translucentVinyl: 'Translucent Colored Vinyl',
+      deadWaxArc: 'Run-out Groove Arc',
+      deadWaxPlaceholder: 'Custom etching (e.g. QUIET VINYL)',
+      connPremium: 'Connected to Spotify Premium (live sync & full remote controls)',
+      connFree: 'Connected to Spotify (Display Sync Mode)',
+      connDetecting: 'Connected to Spotify (detecting tier on playback)',
+      connDemo: 'Offline Demo Mode. Switch to Spotify anytime.',
+      pureViewMode: 'Display Mode (Hide Controls)',
+      exitFullscreen: 'Exit Fullscreen (Esc)',
+      enterFullscreen: 'Enter Fullscreen (Desk Setup)',
+      iosFullscreenTip: 'On iPhone, use Safari "Add to Home Screen" for fullscreen',
+      copyShareLink: 'Copy Friend Share Link',
+      shareLinkCopied: 'Share link copied! Whitelisted friends can sign in directly.',
+      copyPresetBtn: 'Copy Code',
+      importPresetBtn: 'Import Code',
+      presetCopiedToast: 'Compact preset code copied (QV2)',
+      manualCopyPrompt: 'Copy preset code manually:',
+      logoutSpotify: 'Log Out / Change Client ID',
+      gotoSpotifyLogin: 'Sign In to Spotify',
+      toggleTonearm: 'Show Tonearm',
+      toggleLyrics: 'Synced Lyrics',
+      toggleDiscScrub: 'Vinyl Scratch Scrubbing',
+      toggleTonearmScrub: 'Tonearm Needle Drop',
+      toggleHaptics: 'Tactile Haptics',
+      gestureHint: 'Spin the disc to scrub or drag the tonearm to drop the needle. Changes apply on release without affecting long-press gestures.',
+      sliderTip: 'Tap to enter value',
+      rangePrefix: 'Range: ',
+      cancel: 'Cancel',
+      apply: 'Apply',
+      unitOff: 'Off',
+      unitSec: 's',
+      importTitle: 'Import Preset Code',
+      importSubtitle: 'Supports QV2 compact codes (Android & Web)',
+      pasteClipboard: 'Paste from clipboard',
+      importPlaceholder: 'Paste QV2:... or QV1:... preset code',
+      clipboardEmpty: 'Clipboard is empty',
+      pasteFallback: 'Long-press the box below to paste',
+      importOk: 'Layout & appearance presets imported!',
+      importFail: 'Invalid preset code. Please copy the full code.',
+      settingsLangTitle: 'Language',
+      langSystem: 'System',
+      langZh: '繁體中文',
+      langEn: 'English',
+      settingsLangHint: 'System mode follows your browser locale automatically. Changes apply instantly.',
+      toastRedirectCopied: 'Redirect URI copied',
+      toastRedirectManual: 'Please copy the URL above manually',
+      toastDemoEntered: 'Entered Demo Mode (hold tonearm to connect Spotify)',
+      toastResetBg: 'Backdrop reset',
+      toastResetDisc: 'Vinyl finish reset',
+      toastResetGesture: 'Gestures reset',
+      toastResetPrefix: 'Reset ',
+      resetTargetNames: ['Disc', 'Tonearm', 'Title', 'Progress Bar', 'Controls', 'Lyrics'],
+      toastClientIdNeeded: 'Please paste your Spotify Client ID first',
+      toastHttpsNeeded: 'Spotify login requires HTTPS',
+      toastLoginCancelled: 'Spotify login cancelled',
+      toastAuthExpired: 'Session expired. Please sign in again.',
+      toastLoginSuccess: 'Connected to Spotify',
+      toastNetError: 'Network error. Please try again.',
+      toastTokenExpired: 'Spotify session expired. Please sign in again.',
+      toastNotWhitelisted: 'Account not in developer allowlist. Check Spotify Dashboard.',
+      toastSwitchedFree: 'Switched to Display Sync Mode',
+      toastActionUnsupported: 'Action not supported in current playback state',
+      toastNoActiveDevice: 'No active Spotify device found. Start playback first.',
+      lbl: {
+        size: 'Size', zoom: 'Zoom', h: 'Horizontal', v: 'Vertical', angle: 'Angle', margin: 'Margin',
+        seekY: 'Bar Position', seekW: 'Bar Width', ctrlY: 'Controls Position', ctrlS: 'Controls Scale',
+        alpha: 'Opacity', gap: 'Line Gap', weight: 'Weight', scrub: 'Scrub Speed', haptic: 'Haptics',
+        blur: 'Blur', dark: 'Dimming', bright: 'Idle Brightness', seekGrp: 'Progress Bar', ctrlGrp: 'Controls'
+      },
+      themes: {
+        ocean: 'Deep Ocean', mono: 'Pure Silver', gold: 'Champagne Gold', sage: 'Sage Green',
+        lavender: 'Misty Lavender', rose: 'Dusty Rose', crimson: 'Vintage Crimson', dynamic: 'Album Accent'
+      },
+      profiles: {
+        square_classic: 'Cover Classic', square_zoomed: 'Cover Zoom',
+        tall_classic: 'Portrait', tall_zoomed: 'Portrait Zoom',
+        land_classic: 'Landscape', land_zoomed: 'Landscape Zoom'
+      },
+      anchors: {
+        auto: 'Auto', top_left: 'Top Left', top_right: 'Top Right', left: 'Left', right: 'Right', bottom: 'Bottom'
+      },
+      deadWax: { none: 'Off', spec: 'Spec', duration: 'Length', custom: 'Custom' }
+    }
+  };
+
+  function getLangMode() {
+    return localStorage.getItem('qv_lang') || 'system';
+  }
+
+  function isEnglishActive() {
+    const mode = (typeof state !== 'undefined' && state.langMode) ? state.langMode : getLangMode();
+    if (mode === 'en') return true;
+    if (mode === 'zh') return false;
+    return !(navigator.language || '').toLowerCase().startsWith('zh');
+  }
+
+  function L() {
+    return isEnglishActive() ? I18N.en : I18N.zh;
+  }
+
+  function applyStaticLocale() {
+    const t = L();
+    document.documentElement.lang = isEnglishActive() ? 'en' : 'zh-Hant';
+    const desc = document.querySelector('.setup-desc');
+    if (desc) desc.textContent = t.setupDesc;
+    const cidIn = document.getElementById('clientIdInput');
+    if (cidIn) cidIn.placeholder = t.clientIdPlaceholder;
+    const uriHeadSpan = document.querySelector('.setup-uri-head > span');
+    if (uriHeadSpan) uriHeadSpan.textContent = t.redirectUriHead;
+    const copySpan = document.querySelector('#copyRedirectBtn span');
+    if (copySpan) copySpan.textContent = t.copyShort;
+    const loginBtn = document.getElementById('spotifyLoginBtn');
+    if (loginBtn) loginBtn.textContent = t.spotifyLoginBtn;
+    const demoBtn = document.getElementById('demoModeBtn');
+    if (demoBtn) demoBtn.textContent = t.demoModeBtn;
+    const hints = document.querySelectorAll('.gesture-hints span');
+    if (hints.length >= 3) {
+      hints[0].textContent = t.hintDisc;
+      hints[1].textContent = t.hintArm;
+      hints[2].textContent = t.hintTitle;
+    }
+    if (typeof state !== 'undefined' && state.track && state.track.key === 'waiting') {
+      state.track.title = t.waitingTitle;
+      state.track.artist = state.mode === 'spotify' ? t.waitingAnyDevice : t.waitingSubtitle;
+      if (typeof trackTitleEl !== 'undefined' && trackTitleEl) trackTitleEl.textContent = state.track.title;
+      if (typeof trackArtistEl !== 'undefined' && trackArtistEl) trackArtistEl.textContent = state.track.artist;
+    }
+  }
+
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -856,11 +1157,11 @@
     async startLogin(clientId) {
       const cleanId = clientId.trim();
       if (!cleanId) {
-        showToast('請先貼上 Spotify Client ID');
+        showToast(L().toastClientIdNeeded);
         return;
       }
       if (!window.crypto || !window.crypto.subtle) {
-        showToast('Spotify 登入需要 HTTPS 安全網址（請先部署到 Netlify Drop）');
+        showToast(L().toastHttpsNeeded);
         return;
       }
       this.setClientId(cleanId);
@@ -900,7 +1201,7 @@
       if (error) {
         url.searchParams.delete('error');
         window.history.replaceState({}, '', url.pathname);
-        showToast('已取消 Spotify 登入');
+        showToast(L().toastLoginCancelled);
         return false;
       }
 
@@ -914,7 +1215,7 @@
       const verifier = localStorage.getItem('qv_spotify_code_verifier') || sessionStorage.getItem('qv_spotify_code_verifier') || getSafeCookie('qv_pkce');
       const clientId = this.getClientId();
       if (!verifier || !clientId) {
-        showToast('授權階段已過期，請重新登入');
+        showToast(L().toastAuthExpired);
         return false;
       }
 
@@ -937,10 +1238,10 @@
         }
         this.saveTokens(data);
         localStorage.removeItem('qv_spotify_code_verifier');
-        showToast('Spotify 連線成功');
+        showToast(L().toastLoginSuccess);
         return true;
       } catch (_) {
-        showToast('網路連線失敗，請稍後再試');
+        showToast(L().toastNetError);
         return false;
       }
     },
@@ -1027,6 +1328,7 @@
     demoIndex: 0,
     isZoomed: localStorage.getItem('qv_zoomed') === '1',
     selectedThemeId: localStorage.getItem('qv_theme_id') || 'dynamic',
+    langMode: localStorage.getItem('qv_lang') || 'system',
     tunings: loadAllTunings(),
     hdArtEnabled: localStorage.getItem('qv_hd_art') === '1',
     bgConfig: loadJson('qv_bg_config', {
@@ -2155,7 +2457,7 @@
       if (revoked) {
         spotifyAuth.logout();
         enterSetupMode();
-        showToast('Spotify 授權已過期，請重新登入');
+        showToast(L().toastTokenExpired);
       }
       return;
     }
@@ -2163,8 +2465,8 @@
       if (state.track.key !== 'waiting') {
         commitTrackChange({
           key: 'waiting',
-          title: '等待播放中',
-          artist: '請在 Spotify 任一裝置開始播放音樂',
+          title: L().waitingTitle,
+          artist: L().waitingAnyDevice,
           art: null,
           artId: '',
           artUrl: '',
@@ -2177,7 +2479,7 @@
       return;
     }
     if (status === 403) {
-      showToast('此帳號尚未加入開發者白名單，請確認 Spotify 後台設定');
+      showToast(L().toastNotWhitelisted);
       return;
     }
 
@@ -2251,17 +2553,17 @@
       state.pendingPlayState = null;
       state.pendingSeekTargetMs = null;
       setSpotifyTier('free');
-      showToast('已切換為純觀賞同步模式');
+      showToast(L().toastSwitchedFree);
       setTimeout(pollSpotifyPlayer, 250);
     } else if (status === 403) {
       state.pendingPlayState = null;
       state.pendingSeekTargetMs = null;
-      showToast('目前播放狀態不支援此操作');
+      showToast(L().toastActionUnsupported);
       setTimeout(pollSpotifyPlayer, 350);
     } else if (status === 404) {
       state.pendingPlayState = null;
       state.pendingSeekTargetMs = null;
-      showToast('找不到活躍播放裝置，請先打開 Spotify 播歌');
+      showToast(L().toastNoActiveDevice);
     } else {
       setTimeout(pollSpotifyPlayer, 650);
     }
@@ -3079,34 +3381,52 @@
       case '按鍵大小':
       case '寬度':
       case '條寬度':
+      case 'Size':
+      case 'Zoom':
+      case 'Bar Width':
+      case 'Controls Scale':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5.2" y1="18.8" x2="18.8" y2="5.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="12.8,5.2 18.8,5.2 18.8,11.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="11.2,18.8 5.2,18.8 5.2,12.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case '左右':
+      case 'Horizontal':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="8.2,7.4 4,12 8.2,16.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15.8,7.4 20,12 15.8,16.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case '上下':
       case '鍵上下':
       case '進度條上下':
       case '按鍵上下':
       case '條上下':
+      case 'Vertical':
+      case 'Bar Position':
+      case 'Controls Position':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="7.4,8.2 12,4 16.6,8.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7.4,15.8 12,20 16.6,15.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case '角度':
+      case 'Angle':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 6.8A8.4 8.4 0 1 1 6.4 6.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/></svg>';
       case '邊距':
+      case 'Margin':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4.5" y1="5" x2="4.5" y2="19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="9" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><polyline points="15.6,7.8 20,12 15.6,16.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case '透明':
+      case 'Opacity':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.8" cy="12" r="6.8" fill="currentColor" opacity="0.32"/><circle cx="14.2" cy="12" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
       case '間距':
+      case 'Line Gap':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4.5" y1="6" x2="19.5" y2="6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="4.5" y1="18" x2="19.5" y2="18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="12" y1="9.2" x2="12" y2="14.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7"/></svg>';
       case '粗細':
+      case 'Weight':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4.8" y1="8" x2="19.2" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/><line x1="4.8" y1="16" x2="19.2" y2="16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
       case '圈速':
+      case 'Scrub Speed':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2" opacity="0.58"/><line x1="12" y1="12" x2="16.8" y2="8.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>';
       case '震度':
+      case 'Haptics':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3.5,12 7.6,6 12,18 16.4,6 20.5,12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case '模糊':
+      case 'Blur':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" opacity="0.22"/><circle cx="12" cy="12" r="5.6" fill="currentColor" opacity="0.52"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
       case '暗度':
+      case 'Dimming':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4.2A7.8 7.8 0 0 1 12 19.8Z" fill="currentColor"/></svg>';
       case '亮度':
+      case 'Idle Brightness':
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.6V5.2M12 18.8V21.4M2.6 12H5.2M18.8 12H21.4M5.4 5.4L7.2 7.2M16.8 16.8L18.6 18.6M18.6 5.4L16.8 7.2M7.2 16.8L5.4 18.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
       default:
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="3" fill="currentColor"/></svg>';
@@ -3168,7 +3488,7 @@
     const valEl = document.createElement('button');
     valEl.type = 'button';
     valEl.className = 'slider-value';
-    valEl.title = '點擊直接輸入數值';
+    valEl.title = L().sliderTip;
     valEl.textContent = format(value);
 
     row.append(lbl, area, valEl);
@@ -3266,7 +3586,9 @@
               ? 'px'
               : displayedText.endsWith('秒')
                 ? '秒'
-                : '';
+                : displayedText.endsWith('s')
+                  ? 's'
+                  : '';
       const dMin = min * displayScale;
       const dMax = max * displayScale;
       const fineStep = isDecimal ? 0.01 : 1;
@@ -3296,7 +3618,7 @@
 
       const hint = document.createElement('div');
       hint.className = 'num-modal-hint';
-      hint.textContent = `範圍：${fmtNum(dMin)} ~ ${fmtNum(dMax)}${unitSuffix}`;
+      hint.textContent = `${L().rangePrefix}${fmtNum(dMin)} ~ ${fmtNum(dMax)}${unitSuffix}`;
 
       headText.append(title, hint);
       headLeft.append(badge, headText);
@@ -3365,13 +3687,13 @@
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
       cancelBtn.className = 'num-modal-icon-btn';
-      cancelBtn.setAttribute('aria-label', '取消');
+      cancelBtn.setAttribute('aria-label', L().cancel);
       cancelBtn.innerHTML = CANCEL_ICON_SVG;
 
       const okBtn = document.createElement('button');
       okBtn.type = 'button';
       okBtn.className = 'num-modal-icon-btn primary';
-      okBtn.setAttribute('aria-label', '套用');
+      okBtn.setAttribute('aria-label', L().apply);
       okBtn.innerHTML = APPLY_ICON_SVG;
       actions.append(cancelBtn, okBtn);
 
@@ -3381,7 +3703,7 @@
           .trim()
           .replace(/[＋]/g, '+')
           .replace(/[－−]/g, '-')
-          .replace(/(%|x|°|px|秒)/gi, '')
+          .replace(/(%|x|°|px|dp|秒|s)/gi, '')
           .trim();
         const num = parseFloat(cleaned);
         if (Number.isFinite(num)) {
@@ -3470,16 +3792,19 @@
       state.layoutCategory = 0;
     }
 
+    const loc = L();
     const catName = (state.layoutCategory === 3 && restricted)
-      ? '進度'
-      : (LAYOUT_CAT_NAMES[state.layoutCategory] || '排版');
-    const anchorObj = ZOOM_ANCHORS.find((a) => a.id === (t.zoomAnchor || 'auto'));
-    layoutPanelTitle.textContent = pk.endsWith('_zoomed') && anchorObj
-      ? `${catName} · ${PROFILES[pk].name}（${anchorObj.label}）`
-      : `${catName} · ${PROFILES[pk].name}`;
+      ? loc.catProgress
+      : (loc.catNames[state.layoutCategory] || loc.catLayoutFallback);
+    const anchorId = t.zoomAnchor || 'auto';
+    const anchorLbl = loc.anchors[anchorId] || anchorId;
+    const profName = loc.profiles[pk] || PROFILES[pk].name;
+    layoutPanelTitle.textContent = pk.endsWith('_zoomed')
+      ? (isEnglishActive() ? `${catName} · ${profName} (${anchorLbl})` : `${catName} · ${profName}（${anchorLbl}）`)
+      : `${catName} · ${profName}`;
     const resetTitle = (state.layoutCategory === 3 && restricted)
-      ? '重置進度條'
-      : (LAYOUT_RESET_LABELS[state.layoutCategory] || '重置目前分頁');
+      ? loc.resetProgress
+      : (loc.resetLabels[state.layoutCategory] || loc.resetCurrentTab);
     resetLayoutBtn.title = resetTitle;
     resetLayoutBtn.setAttribute('aria-label', resetTitle);
 
@@ -3546,8 +3871,9 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `expressive-tab ${currentAnchor === opt.id ? 'selected' : ''}`;
-          btn.title = opt.label;
-          btn.setAttribute('aria-label', opt.label);
+          const aName = loc.anchors[opt.id] || opt.label;
+          btn.title = aName;
+          btn.setAttribute('aria-label', aName);
           btn.innerHTML = getZoomAnchorIconSvg(opt.id);
           btn.addEventListener('click', () => {
             registerTouch();
@@ -3576,43 +3902,43 @@
 
       layoutControlsBody.append(
         anchorSec,
-        createExpressiveSlider({ label: '大小', value: t.discScale, min: 0.4, max: 1.8, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ discScale: v }) }),
-        createExpressiveSlider({ label: '左右', value: t.discOffsetX, min: -discMaxX, max: discMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ discOffsetX: v }) }),
-        createExpressiveSlider({ label: '上下', value: t.discOffsetY, min: -discMaxY, max: discMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ discOffsetY: v }) })
+        createExpressiveSlider({ label: loc.lbl.size, value: t.discScale, min: 0.4, max: 1.8, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ discScale: v }) }),
+        createExpressiveSlider({ label: loc.lbl.h, value: t.discOffsetX, min: -discMaxX, max: discMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ discOffsetX: v }) }),
+        createExpressiveSlider({ label: loc.lbl.v, value: t.discOffsetY, min: -discMaxY, max: discMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ discOffsetY: v }) })
       );
     } else if (state.layoutCategory === 1) {
       layoutControlsBody.append(
-        createToggleRow('顯示極簡唱臂', t.tonearmEnabled, (val) => { update({ tonearmEnabled: val }); renderLayoutPanel(); }),
-        createExpressiveSlider({ label: '角度', value: t.tonearmAngleDeg, min: 0, max: 360, format: (v) => `${Math.round(v)}°`, onChange: (v) => update({ tonearmAngleDeg: v }) }),
-        createExpressiveSlider({ label: '大小', value: t.tonearmScale, min: 0.5, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ tonearmScale: v }) })
+        createToggleRow(loc.toggleTonearm, t.tonearmEnabled, (val) => { update({ tonearmEnabled: val }); renderLayoutPanel(); }),
+        createExpressiveSlider({ label: loc.lbl.angle, value: t.tonearmAngleDeg, min: 0, max: 360, format: (v) => `${Math.round(v)}°`, onChange: (v) => update({ tonearmAngleDeg: v }) }),
+        createExpressiveSlider({ label: loc.lbl.size, value: t.tonearmScale, min: 0.5, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ tonearmScale: v }) })
       );
     } else if (state.layoutCategory === 2) {
       layoutControlsBody.append(
-        createExpressiveSlider({ label: '上下', value: t.titleOffsetY, min: titleMinY, max: titleMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ titleOffsetY: v }) }),
-        createExpressiveSlider({ label: '大小', value: t.titleScale, min: 0.55, max: 1.8, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ titleScale: v }) }),
-        createExpressiveSlider({ label: '邊距', value: t.marginOffsetX, min: marginMinX, max: marginMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ marginOffsetX: v }) })
+        createExpressiveSlider({ label: loc.lbl.v, value: t.titleOffsetY, min: titleMinY, max: titleMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ titleOffsetY: v }) }),
+        createExpressiveSlider({ label: loc.lbl.size, value: t.titleScale, min: 0.55, max: 1.8, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ titleScale: v }) }),
+        createExpressiveSlider({ label: loc.lbl.margin, value: t.marginOffsetX, min: marginMinX, max: marginMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ marginOffsetX: v }) })
       );
     } else if (state.layoutCategory === 3) {
       const seekHdr = document.createElement('div');
       seekHdr.className = 'controls-group-header';
-      seekHdr.title = '進度條';
+      seekHdr.title = loc.lbl.seekGrp;
       seekHdr.innerHTML = SEEK_GROUP_ICON_SVG;
 
       layoutControlsBody.append(
         seekHdr,
-        createExpressiveSlider({ label: '進度條上下', value: t.seekOffsetY, min: seekMinY, max: seekMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ seekOffsetY: v }) }),
-        createExpressiveSlider({ label: '進度條大小', value: t.seekWidthScale, min: 0.3, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ seekWidthScale: v }) })
+        createExpressiveSlider({ label: loc.lbl.seekY, value: t.seekOffsetY, min: seekMinY, max: seekMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ seekOffsetY: v }) }),
+        createExpressiveSlider({ label: loc.lbl.seekW, value: t.seekWidthScale, min: 0.3, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ seekWidthScale: v }) })
       );
       if (!restricted) {
         const ctrlHdr = document.createElement('div');
         ctrlHdr.className = 'controls-group-header second-group';
-        ctrlHdr.title = '控制按鍵';
+        ctrlHdr.title = loc.lbl.ctrlGrp;
         ctrlHdr.innerHTML = PLAY_GROUP_ICON_SVG;
 
         layoutControlsBody.append(
           ctrlHdr,
-          createExpressiveSlider({ label: '按鍵上下', value: t.controlsOffsetY, min: ctrlMinY, max: ctrlMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ controlsOffsetY: v }) }),
-          createExpressiveSlider({ label: '按鍵大小', value: t.controlsScale, min: 0.65, max: 1.5, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ controlsScale: v }) })
+          createExpressiveSlider({ label: loc.lbl.ctrlY, value: t.controlsOffsetY, min: ctrlMinY, max: ctrlMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ controlsOffsetY: v }) }),
+          createExpressiveSlider({ label: loc.lbl.ctrlS, value: t.controlsScale, min: 0.65, max: 1.5, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ controlsScale: v }) })
         );
       }
     } else if (state.layoutCategory === 4) {
@@ -3628,16 +3954,16 @@
       const lyricsMaxY = Math.max(Math.max(0, sh - 80) - meta.baseLyricsB, lyricsOffsetY, lyricsMinY + 20);
 
       layoutControlsBody.append(
-        createToggleRow('顯示同步歌詞', lyricsEnabled, (val) => { update({ lyricsEnabled: val }); renderLayoutPanel(); })
+        createToggleRow(loc.toggleLyrics, lyricsEnabled, (val) => { update({ lyricsEnabled: val }); renderLayoutPanel(); })
       );
       if (lyricsEnabled) {
         layoutControlsBody.append(
-          createExpressiveSlider({ label: '透明', value: lyricsAlpha, min: 0.05, max: 1.0, format: (v) => `${Math.round(v * 100)}%`, onChange: (v) => update({ lyricsAlpha: v }) }),
-          createExpressiveSlider({ label: '大小', value: lyricsScale, min: 0.6, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ lyricsScale: v }) }),
-          createExpressiveSlider({ label: '間距', value: lyricsLineGap, min: 0, max: 36, format: (v) => `${Math.round(v)}px`, onChange: (v) => update({ lyricsLineGap: Math.round(v) }) }),
-          createExpressiveSlider({ label: '粗細', value: lyricsWeight, min: 300, max: 900, format: (v) => `${Math.round(v)}`, onChange: (v) => update({ lyricsWeight: Math.round(v) }) }),
-          createExpressiveSlider({ label: '左右', value: lyricsOffsetX, min: -lyricsMaxX, max: lyricsMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ lyricsOffsetX: v }) }),
-          createExpressiveSlider({ label: '上下', value: lyricsOffsetY, min: lyricsMinY, max: lyricsMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ lyricsOffsetY: v }) })
+          createExpressiveSlider({ label: loc.lbl.alpha, value: lyricsAlpha, min: 0.05, max: 1.0, format: (v) => `${Math.round(v * 100)}%`, onChange: (v) => update({ lyricsAlpha: v }) }),
+          createExpressiveSlider({ label: loc.lbl.size, value: lyricsScale, min: 0.6, max: 1.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => update({ lyricsScale: v }) }),
+          createExpressiveSlider({ label: loc.lbl.gap, value: lyricsLineGap, min: 0, max: 36, format: (v) => `${Math.round(v)}px`, onChange: (v) => update({ lyricsLineGap: Math.round(v) }) }),
+          createExpressiveSlider({ label: loc.lbl.weight, value: lyricsWeight, min: 300, max: 900, format: (v) => `${Math.round(v)}`, onChange: (v) => update({ lyricsWeight: Math.round(v) }) }),
+          createExpressiveSlider({ label: loc.lbl.h, value: lyricsOffsetX, min: -lyricsMaxX, max: lyricsMaxX, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ lyricsOffsetX: v }) }),
+          createExpressiveSlider({ label: loc.lbl.v, value: lyricsOffsetY, min: lyricsMinY, max: lyricsMaxY, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)}`, onChange: (v) => update({ lyricsOffsetY: v }) })
         );
       }
     } else {
@@ -3645,7 +3971,7 @@
       const secPerRev = clamp(typeof g.discScrubSecPerRev === 'number' ? g.discScrubSecPerRev : 30, 10, 60);
 
       layoutControlsBody.append(
-        createToggleRow('搓唱片調進度（DJ 轉盤手感）', g.discScrubEnabled !== false, (val) => {
+        createToggleRow(loc.toggleDiscScrub, g.discScrubEnabled !== false, (val) => {
           saveGesture({ discScrubEnabled: val });
           renderLayoutPanel();
         })
@@ -3653,21 +3979,21 @@
       if (g.discScrubEnabled !== false) {
         layoutControlsBody.append(
           createExpressiveSlider({
-            label: '圈速',
+            label: loc.lbl.scrub,
             value: secPerRev,
             min: 10,
             max: 60,
-            format: (v) => `${Math.round(v)}秒`,
+            format: (v) => `${Math.round(v)}${loc.unitSec}`,
             onChange: (v) => saveGesture({ discScrubSecPerRev: Math.round(v) })
           })
         );
       }
       layoutControlsBody.append(
-        createToggleRow('拖曳唱臂調進度（真實黑膠落針）', g.tonearmScrubEnabled !== false, (val) => {
+        createToggleRow(loc.toggleTonearmScrub, g.tonearmScrubEnabled !== false, (val) => {
           saveGesture({ tonearmScrubEnabled: val });
           renderLayoutPanel();
         }),
-        createToggleRow('落針與搓碟微觸覺回饋', g.hapticsEnabled !== false, (val) => {
+        createToggleRow(loc.toggleHaptics, g.hapticsEnabled !== false, (val) => {
           saveGesture({ hapticsEnabled: val });
           if (val) triggerHaptic(22);
           renderLayoutPanel();
@@ -3678,7 +4004,7 @@
         let lastPreviewVib = 0;
         layoutControlsBody.append(
           createExpressiveSlider({
-            label: '震度',
+            label: loc.lbl.haptic,
             value: hapticStrength,
             min: 10,
             max: 100,
@@ -3697,7 +4023,7 @@
       }
       const hint = document.createElement('p');
       hint.className = 'hint-text';
-      hint.textContent = '在唱片畫圓滑動可快轉／倒帶，抓著唱臂內外滑動可直接落針跳轉；皆於放手時送出進度，不影響長按放大與唱臂設定';
+      hint.textContent = loc.gestureHint;
       layoutControlsBody.appendChild(hint);
     }
   }
@@ -4006,11 +4332,11 @@
 
     const title = document.createElement('div');
     title.className = 'num-modal-title';
-    title.textContent = '匯入設定碼';
+    title.textContent = L().importTitle;
 
     const hint = document.createElement('div');
     hint.className = 'num-modal-hint';
-    hint.textContent = '支援 QV2 壓縮短碼，安卓與網頁互通';
+    hint.textContent = L().importSubtitle;
 
     headText.append(title, hint);
     headLeft.append(badge, headText);
@@ -4018,15 +4344,15 @@
     const pasteBtn = document.createElement('button');
     pasteBtn.type = 'button';
     pasteBtn.className = 'num-modal-paste-btn';
-    pasteBtn.title = '貼上剪貼簿';
-    pasteBtn.setAttribute('aria-label', '貼上剪貼簿');
+    pasteBtn.title = L().pasteClipboard;
+    pasteBtn.setAttribute('aria-label', L().pasteClipboard);
     pasteBtn.innerHTML = PASTE_ICON_SVG;
 
     head.append(headLeft, pasteBtn);
 
     const textarea = document.createElement('textarea');
     textarea.className = 'num-modal-textarea';
-    textarea.placeholder = '貼上 QV2:... 或 QV1:... 設定碼';
+    textarea.placeholder = L().importPlaceholder;
     textarea.spellcheck = false;
 
     pasteBtn.addEventListener('click', async () => {
@@ -4036,10 +4362,10 @@
         if (clip && clip.trim()) {
           textarea.value = clip.trim();
         } else {
-          showToast('剪貼簿目前沒有文字');
+          showToast(L().clipboardEmpty);
         }
       } catch (_) {
-        showToast('請直接在下方輸入框長按貼上');
+        showToast(L().pasteFallback);
         textarea.focus();
       }
     });
@@ -4050,13 +4376,13 @@
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
     cancelBtn.className = 'num-modal-icon-btn';
-    cancelBtn.setAttribute('aria-label', '取消');
+    cancelBtn.setAttribute('aria-label', L().cancel);
     cancelBtn.innerHTML = CANCEL_ICON_SVG;
 
     const okBtn = document.createElement('button');
     okBtn.type = 'button';
     okBtn.className = 'num-modal-icon-btn primary';
-    okBtn.setAttribute('aria-label', '套用');
+    okBtn.setAttribute('aria-label', L().apply);
     okBtn.innerHTML = APPLY_ICON_SVG;
 
     actions.append(cancelBtn, okBtn);
@@ -4066,10 +4392,10 @@
       const ok = await importPresetCode(textarea.value);
       close();
       if (ok) {
-        showToast('已成功匯入全部排版與外觀設定！');
+        showToast(L().importOk);
         renderAppearancePanel();
       } else {
-        showToast('設定碼格式無效，請確認完整複製');
+        showToast(L().importFail);
       }
     };
 
@@ -4114,13 +4440,14 @@
   const APPEARANCE_TAB_NAMES = ['背景', '配色', '護屏', '連線', '盤面'];
 
   function renderAppearancePanel() {
+    const loc = L();
     if (appearancePanelTitle) {
-      appearancePanelTitle.textContent = APPEARANCE_TAB_NAMES[state.appearanceTab] || '背景';
+      appearancePanelTitle.textContent = loc.tabNames[state.appearanceTab] || loc.tabNames[0];
     }
     if (appearanceResetBtn) {
       const canResetAppTab = state.appearanceTab === 0 || state.appearanceTab === 4;
       appearanceResetBtn.classList.toggle('hidden', !canResetAppTab);
-      const rLbl = state.appearanceTab === 0 ? '重置背景' : '重置盤面';
+      const rLbl = state.appearanceTab === 0 ? loc.resetBg : loc.resetDisc;
       appearanceResetBtn.title = rLbl;
       appearanceResetBtn.setAttribute('aria-label', rLbl);
     }
@@ -4138,7 +4465,7 @@
 
       const left = document.createElement('div');
       left.className = 'row-left';
-      left.innerHTML = '<span class="row-label">專輯背景</span>';
+      left.innerHTML = `<span class="row-label">${loc.albumBackdrop}</span>`;
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = `m3-toggle ${state.bgConfig.enabled ? 'checked' : ''}`;
@@ -4156,7 +4483,7 @@
         const subRow = document.createElement('div');
         subRow.className = 'chip-row two-col';
         subRow.style.marginTop = '4px';
-        ['質感', '取景比例'].forEach((txt, idx) => {
+        loc.bgSub.forEach((txt, idx) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = `m3-chip ${state.bgCategory === idx ? 'selected' : ''}`;
@@ -4168,24 +4495,24 @@
 
         if (state.bgCategory === 0) {
           appearanceBody.append(
-            createExpressiveSlider({ label: '模糊', value: state.bgConfig.blurDp, min: 0, max: 100, format: (v) => v < 1 ? '無' : `${Math.round(v)}`, onChange: (v) => saveBg({ blurDp: v }) }),
-            createExpressiveSlider({ label: '暗度', value: state.bgConfig.darkness, min: 0, max: 0.95, format: (v) => `${Math.round(v * 100)}%`, onChange: (v) => saveBg({ darkness: v }) })
+            createExpressiveSlider({ label: loc.lbl.blur, value: state.bgConfig.blurDp, min: 0, max: 100, format: (v) => v < 1 ? loc.unitOff : `${Math.round(v)}`, onChange: (v) => saveBg({ blurDp: v }) }),
+            createExpressiveSlider({ label: loc.lbl.dark, value: state.bgConfig.darkness, min: 0, max: 0.95, format: (v) => `${Math.round(v * 100)}%`, onChange: (v) => saveBg({ darkness: v }) })
           );
         } else {
           appearanceBody.append(
-            createExpressiveSlider({ label: '縮放', value: state.bgConfig.zoom, min: 1.0, max: 2.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => saveBg({ zoom: v }) }),
-            createExpressiveSlider({ label: '左右', value: state.bgConfig.panX, min: -1, max: 1, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`, onChange: (v) => saveBg({ panX: v }) }),
-            createExpressiveSlider({ label: '上下', value: state.bgConfig.panY, min: -1, max: 1, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`, onChange: (v) => saveBg({ panY: v }) })
+            createExpressiveSlider({ label: loc.lbl.zoom, value: state.bgConfig.zoom, min: 1.0, max: 2.6, format: (v) => `${v.toFixed(2)}x`, onChange: (v) => saveBg({ zoom: v }) }),
+            createExpressiveSlider({ label: loc.lbl.h, value: state.bgConfig.panX, min: -1, max: 1, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`, onChange: (v) => saveBg({ panX: v }) }),
+            createExpressiveSlider({ label: loc.lbl.v, value: state.bgConfig.panY, min: -1, max: 1, format: (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`, onChange: (v) => saveBg({ panY: v }) })
           );
         }
       } else {
         const p = document.createElement('p');
         p.className = 'hint-text';
-        p.textContent = '目前為純黑 OLED 模式，開啟後可將專輯封面設為清晰或毛玻璃背景';
+        p.textContent = loc.bgOledHint;
         appearanceBody.appendChild(p);
       }
 
-      const hdRow = createToggleRow('清晰專輯封面 (1000×1000)', state.hdArtEnabled, (val) => {
+      const hdRow = createToggleRow(loc.hdAlbumArt, state.hdArtEnabled, (val) => {
         state.hdArtEnabled = val;
         try { localStorage.setItem('qv_hd_art', val ? '1' : '0'); } catch (_) {}
         if (state.mode === 'spotify' && state.track.key !== 'waiting') {
@@ -4202,15 +4529,15 @@
       const hdHint = document.createElement('p');
       hdHint.className = 'hint-text';
       hdHint.textContent = state.hdArtEnabled
-        ? '已開啟外部高清封面；若遇單曲封面與 Spotify 不同，關閉即可切回原版'
-        : '目前使用 Spotify 原版封面；開啟可自動補抓 1000×1000 高清封面';
+        ? loc.hdArtOnHint
+        : loc.hdArtOffHint;
       appearanceBody.append(hdRow, hdHint);
     } else if (state.appearanceTab === 1) {
       // 配色分頁
       const preset = THEME_PRESETS.find((p) => p.id === state.selectedThemeId) || THEME_PRESETS[0];
       const title = document.createElement('div');
       title.className = 'swatch-title';
-      title.textContent = `主題與玻璃色 · ${preset.label}`;
+      title.textContent = `${loc.themePrefix}${loc.themes[preset.id] || preset.label}`;
 
       const grid = document.createElement('div');
       grid.className = 'swatch-grid';
@@ -4220,7 +4547,7 @@
         btn.className = `swatch-btn ${item.isDynamic ? 'dynamic-swatch' : ''} ${item.id === state.selectedThemeId ? 'selected' : ''}`;
         if (!item.isDynamic) btn.style.background = item.swatch;
         if (item.isDynamic) btn.innerHTML = '<span class="swatch-dot"></span>';
-        btn.title = item.label;
+        btn.title = loc.themes[item.id] || item.label;
         btn.addEventListener('click', () => {
           state.selectedThemeId = item.id;
           localStorage.setItem('qv_theme_id', item.id);
@@ -4237,7 +4564,7 @@
 
       const left = document.createElement('div');
       left.className = 'row-left';
-      left.innerHTML = '<span class="row-label">防燒屏保護</span>';
+      left.innerHTML = `<span class="row-label">${loc.burnInGuard}</span>`;
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = `m3-toggle ${state.burnInConfig.enabled ? 'checked' : ''}`;
@@ -4253,7 +4580,7 @@
         const prevBtnEl = document.createElement('button');
         prevBtnEl.type = 'button';
         prevBtnEl.className = `reset-pill ${state.isPreviewingBrightness ? 'active-pill' : ''}`;
-        prevBtnEl.textContent = state.isPreviewingBrightness ? '恢復亮度' : '預覽 3 秒';
+        prevBtnEl.textContent = state.isPreviewingBrightness ? loc.restoreBrightness : loc.preview3s;
         prevBtnEl.addEventListener('click', () => {
           if (state.isPreviewingBrightness) {
             stopBrightnessPreview();
@@ -4276,14 +4603,14 @@
       if (state.burnInConfig.enabled) {
         appearanceBody.append(
           createExpressiveSlider({
-            label: '亮度',
+            label: loc.lbl.bright,
             value: state.burnInConfig.idleBrightness,
             min: 0.10,
             max: 0.85,
             format: (v) => `${Math.round(v * 100)}%`,
             onChange: (v) => saveBurnIn({ idleBrightness: v })
           }),
-          createToggleRow('待機退回純黑背景', state.burnInConfig.pureBlackIdle, (val) => {
+          createToggleRow(loc.pureBlackIdle, state.burnInConfig.pureBlackIdle, (val) => {
             saveBurnIn({ pureBlackIdle: val });
             renderAppearancePanel();
           })
@@ -4291,15 +4618,15 @@
         const p = document.createElement('p');
         p.className = 'hint-text';
         p.textContent = isFreeTierRestricted()
-          ? '閒置 12 秒後統一壓低畫面亮度、隱藏進度條並啟動像素微移，防止 OLED 烙印且保留色彩一體感'
-          : '閒置 12 秒後統一壓低畫面亮度、隱藏按鈕並啟動像素微移，防止 OLED 烙印且保留色彩一體感';
+          ? loc.burnInOnSeekOnly
+          : loc.burnInOnFull;
         appearanceBody.appendChild(p);
       } else {
         const p = document.createElement('p');
         p.className = 'hint-text';
         p.textContent = isFreeTierRestricted()
-          ? '已關閉防燒屏：維持完整亮度與常駐顯示，適合當作桌搭擺設'
-          : '已關閉防燒屏：維持完整亮度與常駐按鈕，適合當作桌搭擺設';
+          ? loc.burnInOffSeekOnly
+          : loc.burnInOffFull;
         appearanceBody.appendChild(p);
       }
     } else if (state.appearanceTab === 4) {
@@ -4310,14 +4637,14 @@
       topRow.className = 'row-between';
       const lbl = document.createElement('span');
       lbl.className = 'row-label';
-      lbl.textContent = '黑膠盤面質感';
+      lbl.textContent = loc.vinylFinish;
       topRow.append(lbl);
 
       const waxSec = document.createElement('div');
       waxSec.className = 'anchor-section';
       const waxLbl = document.createElement('span');
       waxLbl.className = 'row-sub-label';
-      waxLbl.textContent = '空白蠟區刻字';
+      waxLbl.textContent = loc.deadWaxEtching;
       const waxGrid = document.createElement('div');
       waxGrid.className = 'deadwax-expressive-row';
       const curWaxMode = dStyle.deadWaxMode || 'none';
@@ -4330,8 +4657,9 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = `expressive-tab ${curWaxMode === opt.id ? 'selected' : ''}`;
-        b.title = opt.label;
-        b.setAttribute('aria-label', opt.label);
+        const wLbl = loc.deadWax[opt.id] || opt.label;
+        b.title = wLbl;
+        b.setAttribute('aria-label', wLbl);
         b.innerHTML = getDeadWaxIconSvg(opt.id);
         b.addEventListener('click', () => {
           registerTouch();
@@ -4345,15 +4673,15 @@
 
       appearanceBody.append(
         topRow,
-        createToggleRow('對角光效微幅呼吸', dStyle.sheenBreath !== false, (val) => {
+        createToggleRow(loc.sheenBreath, dStyle.sheenBreath !== false, (val) => {
           saveDiscStyle({ sheenBreath: val });
           renderAppearancePanel();
         }),
-        createToggleRow('半透明彩膠質感', dStyle.translucentVinyl === true, (val) => {
+        createToggleRow(loc.translucentVinyl, dStyle.translucentVinyl === true, (val) => {
           saveDiscStyle({ translucentVinyl: val });
           renderAppearancePanel();
         }),
-        createToggleRow('空白蠟區收尾弧線', dStyle.deadWaxArc !== false, (val) => {
+        createToggleRow(loc.deadWaxArc, dStyle.deadWaxArc !== false, (val) => {
           saveDiscStyle({ deadWaxArc: val });
           renderAppearancePanel();
         }),
@@ -4365,7 +4693,7 @@
         waxInput.type = 'text';
         waxInput.className = 'deadwax-input';
         waxInput.maxLength = 28;
-        waxInput.placeholder = '輸入刻字內容（如 QUIET VINYL）';
+        waxInput.placeholder = loc.deadWaxPlaceholder;
         waxInput.value = dStyle.deadWaxCustom ?? 'QUIET VINYL';
         waxInput.addEventListener('input', () => {
           registerTouch();
@@ -4373,23 +4701,57 @@
         });
         appearanceBody.appendChild(waxInput);
       }
+    } else if (state.appearanceTab === 5) {
+      // 設定分頁（語言選擇）
+      const langLbl = document.createElement('span');
+      langLbl.className = 'row-sub-label';
+      langLbl.textContent = loc.settingsLangTitle;
+
+      const langRow = document.createElement('div');
+      langRow.className = 'lang-expressive-row';
+      [
+        { id: 'system', label: loc.langSystem },
+        { id: 'zh', label: loc.langZh },
+        { id: 'en', label: loc.langEn }
+      ].forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `lang-expressive-btn ${state.langMode === opt.id ? 'selected' : ''}`;
+        b.textContent = opt.label;
+        b.addEventListener('click', () => {
+          registerTouch();
+          if (navigator.vibrate) navigator.vibrate(10);
+          state.langMode = opt.id;
+          try { localStorage.setItem('qv_lang', opt.id); } catch (_) {}
+          applyStaticLocale();
+          renderAppearancePanel();
+          if (state.showLayoutPanel) renderLayoutPanel();
+        });
+        langRow.appendChild(b);
+      });
+
+      const langHint = document.createElement('p');
+      langHint.className = 'hint-text';
+      langHint.textContent = loc.settingsLangHint;
+
+      appearanceBody.append(langLbl, langRow, langHint);
     } else {
       // 連線與分享分頁
       const info = document.createElement('p');
       info.className = 'hint-text';
       if (state.mode === 'spotify') {
         if (state.spotifyTier === 'premium') {
-          info.textContent = '目前已連線 Spotify Premium（同步播放狀態＋完整遠端控制）';
+          info.textContent = loc.connPremium;
         } else if (state.spotifyTier === 'free') {
-          info.textContent = '目前已連線 Spotify（純觀賞同步模式）';
+          info.textContent = loc.connFree;
         } else {
-          info.textContent = '目前已連線 Spotify（播歌後自動偵測帳號權限）';
+          info.textContent = loc.connDetecting;
         }
       } else {
-        info.textContent = '目前為離線展示模式，可隨時切換成登入 Spotify 帳號';
+        info.textContent = loc.connDemo;
       }
 
-      const freeToggle = createToggleRow('純觀賞模式（隱藏控制按鍵／鎖定進度條）', state.freeUiOverride, (val) => {
+      const freeToggle = createToggleRow(loc.pureViewMode, state.freeUiOverride, (val) => {
         state.freeUiOverride = val;
         try { localStorage.setItem('qv_free_ui_preview', val ? '1' : '0'); } catch (_) {}
         syncTierUi();
@@ -4402,10 +4764,10 @@
       const fsBtn = document.createElement('button');
       fsBtn.type = 'button';
       fsBtn.className = 'panel-btn';
-      fsBtn.textContent = document.fullscreenElement ? '退出全螢幕（Esc）' : '進入全螢幕模式（桌搭推薦）';
+      fsBtn.textContent = document.fullscreenElement ? loc.exitFullscreen : loc.enterFullscreen;
       fsBtn.addEventListener('click', () => {
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        else document.documentElement.requestFullscreen?.().catch(() => showToast('iPhone 請改用 Safari「加入主畫面」即可全螢幕'));
+        else document.documentElement.requestFullscreen?.().catch(() => showToast(loc.iosFullscreenTip));
         closeAllPanels();
       });
       stack.appendChild(fsBtn);
@@ -4415,12 +4777,12 @@
         const shareBtn = document.createElement('button');
         shareBtn.type = 'button';
         shareBtn.className = 'panel-btn accent-btn';
-        shareBtn.textContent = '複製朋友免設定分享連結';
+        shareBtn.textContent = loc.copyShareLink;
         shareBtn.addEventListener('click', async () => {
           const shareUrl = `${REDIRECT_URI}?client_id=${encodeURIComponent(cid)}`;
           try {
             await navigator.clipboard.writeText(shareUrl);
-            showToast('已複製分享連結！白名單內的朋友點開就能直接登入');
+            showToast(loc.shareLinkCopied);
           } catch (_) {
             showToast(shareUrl);
           }
@@ -4434,21 +4796,21 @@
       const exportBtn = document.createElement('button');
       exportBtn.type = 'button';
       exportBtn.className = 'preset-pill-btn';
-      exportBtn.innerHTML = `${COPY_ICON_SVG}<span>複製設定碼</span>`;
+      exportBtn.innerHTML = `${COPY_ICON_SVG}<span>${loc.copyPresetBtn}</span>`;
       exportBtn.addEventListener('click', async () => {
         const code = await exportPresetCode();
         try {
           await navigator.clipboard.writeText(code);
-          showToast('已複製壓縮設定碼（QV2，雙端互通）');
+          showToast(loc.presetCopiedToast);
         } catch (_) {
-          window.prompt('請手動複製以下設定碼：', code);
+          window.prompt(loc.manualCopyPrompt, code);
         }
       });
 
       const importBtn = document.createElement('button');
       importBtn.type = 'button';
       importBtn.className = 'preset-pill-btn';
-      importBtn.innerHTML = `${IMPORT_ICON_SVG}<span>匯入設定碼</span>`;
+      importBtn.innerHTML = `${IMPORT_ICON_SVG}<span>${loc.importPresetBtn}</span>`;
       importBtn.addEventListener('click', () => {
         registerTouch();
         openPresetImportModal();
@@ -4460,7 +4822,7 @@
       const switchBtn = document.createElement('button');
       switchBtn.type = 'button';
       switchBtn.className = 'panel-btn subtle-btn';
-      switchBtn.textContent = state.mode === 'spotify' ? '登出 Spotify / 更換 Client ID' : '前往登入 Spotify';
+      switchBtn.textContent = state.mode === 'spotify' ? loc.logoutSpotify : loc.gotoSpotifyLogin;
       switchBtn.addEventListener('click', () => {
         clearInterval(pollTimer);
         if (state.mode === 'spotify') {
@@ -4870,20 +5232,20 @@
     let label = '';
     if (state.layoutCategory === 0) {
       patch = { discScale: def.discScale, discOffsetX: def.discOffsetX, discOffsetY: def.discOffsetY };
-      label = '唱片位置';
+      label = L().resetTargetNames[0];
     } else if (state.layoutCategory === 1) {
       patch = { tonearmEnabled: def.tonearmEnabled, tonearmAngleDeg: def.tonearmAngleDeg, tonearmScale: def.tonearmScale };
-      label = '唱臂設定';
+      label = L().resetTargetNames[1];
     } else if (state.layoutCategory === 2) {
       patch = { titleOffsetY: def.titleOffsetY, titleScale: def.titleScale, marginOffsetX: def.marginOffsetX };
-      label = '歌名設定';
+      label = L().resetTargetNames[2];
     } else if (state.layoutCategory === 3) {
       if (isFreeTierRestricted()) {
         patch = { seekOffsetY: def.seekOffsetY, seekWidthScale: def.seekWidthScale };
-        label = '進度條設定';
+        label = L().resetTargetNames[3];
       } else {
         patch = { seekOffsetY: def.seekOffsetY, seekWidthScale: def.seekWidthScale, controlsOffsetY: def.controlsOffsetY, controlsScale: def.controlsScale };
-        label = '按鍵與進度條';
+        label = L().resetTargetNames[4];
       }
     } else if (state.layoutCategory === 4) {
       patch = {
@@ -4895,17 +5257,17 @@
         lyricsOffsetX: def.lyricsOffsetX,
         lyricsOffsetY: def.lyricsOffsetY
       };
-      label = '歌詞設定';
+      label = L().resetTargetNames[5];
     } else {
       saveGesture({ discScrubEnabled: true, tonearmScrubEnabled: true, discScrubSecPerRev: 30, hapticsEnabled: true, hapticStrength: 40 });
       renderLayoutPanel();
-      showToast('已重置互動設定');
+      showToast(L().toastResetGesture);
       return;
     }
     state.tunings[pk] = { ...cur, ...patch };
     saveTuning(pk, state.tunings[pk]);
     renderLayoutPanel();
-    showToast(`已重置${label}`);
+    showToast(`${L().toastResetPrefix}${label}`);
   });
 
   // 外觀面板控制
@@ -4915,7 +5277,7 @@
       if (state.appearanceTab === 0) {
         saveBg({ enabled: true, blurDp: 58, darkness: 0.65, zoom: 1.12, panX: 0, panY: 0 });
         renderAppearancePanel();
-        showToast('已重置背景設定');
+        showToast(L().toastResetBg);
       } else if (state.appearanceTab === 4) {
         saveDiscStyle({
           sheenBreath: true,
@@ -4925,7 +5287,7 @@
           deadWaxCustom: 'QUIET VINYL'
         });
         renderAppearancePanel();
-        showToast('已重置盤面質感設定');
+        showToast(L().toastResetDisc);
       }
     });
   }
@@ -4948,9 +5310,9 @@
   copyRedirectBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(REDIRECT_URI);
-      showToast('已複製 Redirect URI');
+      showToast(L().toastRedirectCopied);
     } catch (_) {
-      showToast('請手動選取複製上方網址');
+      showToast(L().toastRedirectManual);
     }
   });
   spotifyLoginBtn.addEventListener('click', () => spotifyAuth.startLogin(clientIdInput.value));
@@ -4959,7 +5321,7 @@
     state.mode = 'demo';
     syncTierUi();
     loadDemoTrack(0, 1);
-    showToast('已進入展示模式（長按唱臂可隨時改連 Spotify）');
+    showToast(L().toastDemoEntered);
   });
 
   // 全域觸控與鍵盤快捷鍵（Windows / Mac 桌搭超順手）
@@ -5021,6 +5383,7 @@
   // =========================================================================
   async function init() {
     resizeCanvas();
+    applyStaticLocale();
     updateThemeTarget();
     state.themeCurr = Object.fromEntries(COLOR_KEYS.map((k) => [k, [...state.themeTarget[k]]]));
     applyThemeCss(state.themeCurr);

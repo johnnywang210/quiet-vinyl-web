@@ -1507,3 +1507,44 @@ html, body {
     transform: rotate(90deg);
   }
 }
+
+/* Material 3 Expressive 語言選擇器（設定分頁） */
+.lang-expressive-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+}
+
+.lang-expressive-btn {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  border-radius: 13px;
+  background: var(--track-bg);
+  color: color-mix(in srgb, var(--soft) 85%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0 8px;
+  white-space: nowrap;
+  transition:
+    flex-grow 0.34s var(--spring),
+    border-radius 0.34s var(--spring),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s var(--spring);
+}
+
+.lang-expressive-btn:active {
+  transform: scale(0.93);
+}
+
+.lang-expressive-btn.selected {
+  flex: 1.2 1 0%;
+  border-radius: 21px;
+  background: var(--accent);
+  color: #000000;
+  font-weight: 700;
+}
