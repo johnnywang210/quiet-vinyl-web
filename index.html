@@ -229,7 +229,15 @@
     <!-- 初次連線／登入畫面 -->
     <div id="setupOverlay" class="setup-overlay hidden">
       <div class="setup-card">
-        <div class="setup-brand">Quiet Vinyl</div>
+        <div class="setup-brand-row">
+          <span class="setup-brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4.2" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </span>
+          <div class="setup-brand">Quiet Vinyl</div>
+        </div>
         <p class="setup-desc">
           連接你的 Spotify 帳號，把 iPhone、iPad 或 Windows 變成 OLED 極簡黑膠唱機。
         </p>
@@ -242,7 +250,13 @@
         <div class="setup-uri-box">
           <div class="setup-uri-head">
             <span>Redirect URI（貼進 Spotify 後台）</span>
-            <button id="copyRedirectBtn" class="mini-pill" type="button">複製網址</button>
+            <button id="copyRedirectBtn" class="mini-pill" type="button" aria-label="複製 Redirect URI" title="複製網址">
+              <svg viewBox="0 0 24 24" class="mini-pill-icon" aria-hidden="true">
+                <rect x="3.6" y="3.6" width="12.2" height="13.2" rx="2.6" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55" />
+                <rect x="8.2" y="7.2" width="12.2" height="13.2" rx="2.6" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>複製</span>
+            </button>
           </div>
           <code id="redirectUriDisplay"></code>
         </div>
