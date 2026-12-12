@@ -594,12 +594,157 @@ html, body {
 }
 
 .slider-value {
-  width: 44px;
+  min-width: 48px;
+  height: 24px;
+  padding: 0 5px;
+  border: none;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--track-bg) 55%, transparent);
   font-size: 11px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--soft) 88%, transparent);
   text-align: right;
   flex-shrink: 0;
+  cursor: pointer;
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.slider-value:active {
+  transform: scale(0.95);
+  background: color-mix(in srgb, var(--accent) 24%, var(--track-bg));
+  color: var(--soft);
+}
+
+.slider-row.is-scrubbing .slider-value {
+  background: transparent;
+  color: var(--soft);
+}
+
+.num-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.num-modal-card {
+  width: 100%;
+  max-width: 296px;
+  background: color-mix(in srgb, var(--surface) 97%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 24px;
+  padding: 18px 18px 14px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.num-modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.num-modal-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.num-modal-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.num-modal-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: var(--track-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 14px;
+  padding: 0 12px;
+  height: 42px;
+}
+
+.num-modal-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.num-modal-unit {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.num-modal-sign-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 14px;
+  background: var(--track-bg);
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.num-modal-steps {
+  display: flex;
+  gap: 8px;
+}
+
+.num-modal-step-btn {
+  flex: 1;
+  height: 34px;
+  border: none;
+  border-radius: 12px;
+  background: var(--track-bg);
+  color: var(--soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.num-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.num-modal-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.num-modal-btn.primary {
+  color: var(--accent);
 }
 
 /* 配色色票 4x2 */

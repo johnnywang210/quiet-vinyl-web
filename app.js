@@ -481,7 +481,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v27';
+  const APP_VERSION = 'web-v28';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -2898,8 +2898,10 @@
     cv.className = 'slider-canvas';
     area.appendChild(cv);
 
-    const valEl = document.createElement('span');
+    const valEl = document.createElement('button');
+    valEl.type = 'button';
     valEl.className = 'slider-value';
+    valEl.title = '點擊直接輸入數值';
     valEl.textContent = format(value);
 
     row.append(lbl, area, valEl);
@@ -2979,6 +2981,155 @@
     area.addEventListener('pointerup', endDrag);
     area.addEventListener('pointercancel', endDrag);
     area.addEventListener('lostpointercapture', endDrag);
+
+    valEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      registerTouch();
+      const displayedText = format(currVal);
+      const isNormPct = displayedText.endsWith('%') && Math.abs(max) <= 1.05 && Math.abs(min) <= 1.05;
+      const displayScale = isNormPct ? 100 : 1;
+      const isDecimal = displayedText.endsWith('x') || (!isNormPct && (max - min) <= 5);
+      const unitSuffix = displayedText.endsWith('%')
+        ? '%'
+        : displayedText.endsWith('x')
+          ? 'x'
+          : displayedText.endsWith('°')
+            ? '°'
+            : displayedText.endsWith('px')
+              ? 'px'
+              : displayedText.endsWith('秒')
+                ? '秒'
+                : '';
+      const dMin = min * displayScale;
+      const dMax = max * displayScale;
+      const fineStep = isDecimal ? 0.01 : 1;
+      const fmtNum = (n) => (isDecimal ? Number(n).toFixed(2) : String(Math.round(n)));
+
+      const overlay = document.createElement('div');
+      overlay.className = 'num-modal-overlay';
+
+      const card = document.createElement('div');
+      card.className = 'num-modal-card';
+
+      const title = document.createElement('div');
+      title.className = 'num-modal-title';
+      title.textContent = `輸入${label}`;
+
+      const hint = document.createElement('div');
+      hint.className = 'num-modal-hint';
+      hint.textContent = `範圍：${fmtNum(dMin)} ~ ${fmtNum(dMax)}${unitSuffix}`;
+
+      const inputRow = document.createElement('div');
+      inputRow.className = 'num-modal-input-row';
+
+      const inputWrap = document.createElement('div');
+      inputWrap.className = 'num-modal-input-wrap';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'num-modal-input';
+      input.setAttribute('inputmode', isDecimal ? 'decimal' : 'numeric');
+      input.value = fmtNum(currVal * displayScale);
+
+      inputWrap.appendChild(input);
+      if (unitSuffix) {
+        const u = document.createElement('span');
+        u.className = 'num-modal-unit';
+        u.textContent = unitSuffix;
+        inputWrap.appendChild(u);
+      }
+      inputRow.appendChild(inputWrap);
+
+      if (min < 0) {
+        const signBtn = document.createElement('button');
+        signBtn.type = 'button';
+        signBtn.className = 'num-modal-sign-btn';
+        signBtn.textContent = '±';
+        signBtn.addEventListener('click', () => {
+          const t = input.value.trim();
+          if (t.startsWith('-')) input.value = t.slice(1);
+          else if (t.startsWith('+')) input.value = '-' + t.slice(1);
+          else input.value = '-' + t;
+          input.focus();
+        });
+        inputRow.appendChild(signBtn);
+      }
+
+      const stepRow = document.createElement('div');
+      stepRow.className = 'num-modal-steps';
+      const stepLabel = isDecimal ? '0.01' : '1';
+      const nudge = (delta) => {
+        const parsed = parseFloat(input.value.trim());
+        const base = Number.isFinite(parsed) ? parsed : currVal * displayScale;
+        const next = clamp(base + delta, dMin, dMax);
+        input.value = fmtNum(next);
+      };
+      const minusBtn = document.createElement('button');
+      minusBtn.type = 'button';
+      minusBtn.className = 'num-modal-step-btn';
+      minusBtn.textContent = `-${stepLabel}`;
+      minusBtn.addEventListener('click', () => nudge(-fineStep));
+
+      const plusBtn = document.createElement('button');
+      plusBtn.type = 'button';
+      plusBtn.className = 'num-modal-step-btn';
+      plusBtn.textContent = `+${stepLabel}`;
+      plusBtn.addEventListener('click', () => nudge(fineStep));
+      stepRow.append(minusBtn, plusBtn);
+
+      const actions = document.createElement('div');
+      actions.className = 'num-modal-actions';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'num-modal-btn';
+      cancelBtn.textContent = '取消';
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'num-modal-btn primary';
+      okBtn.textContent = '套用';
+      actions.append(cancelBtn, okBtn);
+
+      const close = () => overlay.remove();
+      const commit = () => {
+        const cleaned = input.value
+          .trim()
+          .replace(/[＋]/g, '+')
+          .replace(/[－−]/g, '-')
+          .replace(/(%|x|°|px|秒)/gi, '')
+          .trim();
+        const num = parseFloat(cleaned);
+        if (Number.isFinite(num)) {
+          currVal = clamp(num / displayScale, min, max);
+          valEl.textContent = format(currVal);
+          onChange(currVal);
+          drawSlider();
+        }
+        close();
+      };
+
+      cancelBtn.addEventListener('click', close);
+      okBtn.addEventListener('click', commit);
+      overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay) close();
+      });
+      input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          commit();
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          close();
+        }
+      });
+
+      card.append(title, hint, inputRow, stepRow, actions);
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+    });
 
     requestAnimationFrame(drawSlider);
     return row;
