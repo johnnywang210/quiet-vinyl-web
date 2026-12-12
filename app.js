@@ -690,10 +690,12 @@
       toastResetPrefix: '已重置',
       resetTargetNames: ['唱片位置', '唱臂設定', '歌名設定', '進度條設定', '按鍵與進度條', '歌詞設定'],
       toastClientIdNeeded: '請先貼上 Spotify Client ID',
-      toastHttpsNeeded: 'Spotify 登入需要 HTTPS 安全網址（請先部署到 Netlify Drop）',
+      toastHttpsNeeded: 'Spotify 登入需要 HTTPS 安全網址',
       toastLoginCancelled: '已取消 Spotify 登入',
       toastAuthExpired: '授權階段已過期，請重新登入',
       toastLoginSuccess: 'Spotify 連線成功',
+      toastLoginFailedPrefix: '登入失敗：',
+      toastLoginCheckFallback: '請檢查 Client ID 與 Redirect URI',
       toastNetError: '網路連線失敗，請稍後再試',
       toastTokenExpired: 'Spotify 授權已過期，請重新登入',
       toastNotWhitelisted: '此帳號尚未加入開發者白名單，請確認 Spotify 後台設定',
@@ -831,6 +833,8 @@
       toastLoginCancelled: 'Spotify login cancelled',
       toastAuthExpired: 'Session expired. Please sign in again.',
       toastLoginSuccess: 'Connected to Spotify',
+      toastLoginFailedPrefix: 'Login failed: ',
+      toastLoginCheckFallback: 'Please check Client ID & Redirect URI',
       toastNetError: 'Network error. Please try again.',
       toastTokenExpired: 'Spotify session expired. Please sign in again.',
       toastNotWhitelisted: 'Account not in developer allowlist. Check Spotify Dashboard.',
@@ -1282,7 +1286,7 @@
         });
         const data = await res.json();
         if (!res.ok || !data.access_token) {
-          showToast(`登入失敗：${data.error_description || data.error || '請檢查 Client ID 與 Redirect URI'}`);
+          showToast(`${L().toastLoginFailedPrefix}${data.error_description || data.error || L().toastLoginCheckFallback}`);
           return false;
         }
         this.saveTokens(data);
@@ -2480,7 +2484,7 @@
     commitTrackChange({
       key: item.key,
       title: item.title,
-      artist: item.artist,
+      artist: item.artist.replace('展示模式', L().demoSuffix),
       art: item.art,
       artId: item.artId,
       artUrl: '',
@@ -2537,7 +2541,7 @@
     }
 
     const item = data.item;
-    const title = item.name || '未知曲目';
+    const title = item.name || L().unknownTrack;
     const artist = (item.artists || []).map((a) => a.name).join(' · ') || item.show?.name || 'Spotify';
     const key = `${item.id || title}|${artist}`;
     const artUrl = (item.album?.images?.[0]?.url) || (item.images?.[0]?.url) || '';
@@ -3862,8 +3866,9 @@
       const seekGlyph = layoutCtrlTabBtn.querySelector('.ctrl-tab-seek-glyph');
       if (playGlyph) playGlyph.classList.toggle('hidden', restricted);
       if (seekGlyph) seekGlyph.classList.toggle('hidden', !restricted);
-      layoutCtrlTabBtn.setAttribute('aria-label', restricted ? '進度' : '按鍵');
-      layoutCtrlTabBtn.title = restricted ? '進度' : '按鍵';
+      const ctrlTabLabel = restricted ? loc.catProgress : loc.catNames[3];
+      layoutCtrlTabBtn.setAttribute('aria-label', ctrlTabLabel);
+      layoutCtrlTabBtn.title = ctrlTabLabel;
     }
     if (layoutGestureTabBtn) {
       layoutGestureTabBtn.classList.toggle('hidden', restricted);
@@ -5426,6 +5431,7 @@
       openLayoutPanel();
     } else if (e.key === 'Escape') {
       closeAllPanels();
+      closeGestureGuide(true);
     }
   });
 
@@ -5459,12 +5465,6 @@
     manageWakeLock();
   });
 
-  // =========================================================================
-  // 16. 啟動初始化
-  // =========================================================================
-  async function init() {
-    resizeCanvas();
-    
   const guideOverlay = $('guideOverlay');
   const guideCard = $('guideCard');
   const guideDismissBtn = $('guideDismissBtn');
@@ -5501,6 +5501,11 @@
     });
   }
 
+  // =========================================================================
+  // 16. 啟動初始化
+  // =========================================================================
+  async function init() {
+    resizeCanvas();
     applyStaticLocale();
     updateThemeTarget();
     state.themeCurr = Object.fromEntries(COLOR_KEYS.map((k) => [k, [...state.themeTarget[k]]]));
