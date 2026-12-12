@@ -232,16 +232,28 @@
   ];
 
   function defaultTonearmAngleFor(profileKey, anchorId) {
-    if (profileKey.endsWith('_zoomed') && anchorId && anchorId !== 'auto') {
-      const found = ZOOM_ANCHORS.find((a) => a.id === anchorId);
-      if (found && found.tonearmAngle !== null) return found.tonearmAngle;
+    const a = anchorId || 'auto';
+    if (profileKey === 'square_classic') return 318;
+    if (profileKey === 'square_zoomed') {
+      const found = ZOOM_ANCHORS.find((x) => x.id === a);
+      return (found && found.tonearmAngle !== null) ? found.tonearmAngle : 148;
     }
-    return PROFILES[profileKey].tonearmAngleDeg;
+    if (profileKey === 'tall_classic') return 318;
+    if (profileKey === 'tall_zoomed') {
+      const map = { auto: 212, top_left: 57, top_right: 148, left: 328, right: 212, bottom: 304 };
+      return map[a] ?? 212;
+    }
+    if (profileKey === 'land_classic') return 335;
+    if (profileKey === 'land_zoomed') {
+      const map = { auto: 18, top_left: 18, top_right: 191, left: 28, right: 212, bottom: 348 };
+      return map[a] ?? 18;
+    }
+    return PROFILES[profileKey]?.tonearmAngleDeg ?? 318;
   }
 
   function defaultTuningFor(profileKey, anchorId = 'auto') {
     const cleanAnchor = anchorId || 'auto';
-    return {
+    const base = {
       discScale: 1,
       discOffsetX: 0,
       discOffsetY: 0,
@@ -264,6 +276,89 @@
       lyricsOffsetX: 0,
       lyricsOffsetY: 0
     };
+    if (profileKey === 'square_classic' || profileKey === 'square_zoomed') {
+      return { ...base, lyricsEnabled: false };
+    }
+    if (profileKey === 'tall_classic') {
+      return {
+        ...base,
+        discOffsetY: 10,
+        titleOffsetY: 65,
+        titleScale: 1,
+        seekOffsetY: 45,
+        controlsOffsetY: 40,
+        lyricsScale: 1.20,
+        lyricsLineGap: 1,
+        lyricsOffsetY: 35
+      };
+    }
+    if (profileKey === 'tall_zoomed') {
+      if (cleanAnchor === 'top_left') {
+        return { ...base, discOffsetX: 30, discOffsetY: -30, titleOffsetY: 0, titleScale: 1.11, seekOffsetY: 5, controlsOffsetY: 0, lyricsScale: 1.25, lyricsLineGap: 8, lyricsOffsetY: 30 };
+      }
+      if (cleanAnchor === 'top_right') {
+        return { ...base, discOffsetX: -30, discOffsetY: -30, titleOffsetY: 0, titleScale: 1.00, seekOffsetY: 0, controlsOffsetY: 0, lyricsScale: 1.25, lyricsLineGap: 8, lyricsOffsetY: 30 };
+      }
+      if (cleanAnchor === 'left' || cleanAnchor === 'right') {
+        return { ...base, discOffsetX: 0, discOffsetY: 20, titleOffsetY: 10, titleScale: 1.20, seekOffsetY: 5, controlsOffsetY: 0, lyricsScale: 1.25, lyricsLineGap: 8, lyricsOffsetY: 0 };
+      }
+      if (cleanAnchor === 'bottom') {
+        return { ...base, discOffsetX: 0, discOffsetY: 100, titleOffsetY: 25, titleScale: 1.00, seekOffsetY: -155, controlsOffsetY: -160, lyricsScale: 1.25, lyricsLineGap: 8, lyricsOffsetY: -230 };
+      }
+      return { ...base, discOffsetX: -50, discOffsetY: 20, titleOffsetY: 40, titleScale: 1.20, seekOffsetY: 70, controlsOffsetY: 65, lyricsScale: 1.25, lyricsLineGap: 8, lyricsOffsetY: 50 };
+    }
+    if (profileKey === 'land_classic') {
+      return { ...base, titleOffsetY: 35, titleScale: 1.20, seekOffsetY: -75, controlsOffsetY: -65, lyricsScale: 1.00, lyricsLineGap: 1, lyricsOffsetY: -145 };
+    }
+    if (profileKey === 'land_zoomed') {
+      if (cleanAnchor === 'left' || cleanAnchor === 'right') {
+        return { ...base, titleOffsetY: 40, titleScale: 1.20, marginOffsetX: 10, seekOffsetY: -90, controlsOffsetY: -80, lyricsScale: 1.00, lyricsLineGap: 4, lyricsOffsetY: -160 };
+      }
+      if (cleanAnchor === 'bottom') {
+        return { ...base, titleOffsetY: -10, titleScale: 1.00, seekOffsetY: -150, controlsOffsetY: -150, lyricsScale: 1.00, lyricsLineGap: 4, lyricsOffsetY: -210 };
+      }
+      return { ...base, titleOffsetY: 0, titleScale: 1.20, seekOffsetY: 5, controlsOffsetY: 0, lyricsScale: 1.20, lyricsLineGap: 4, lyricsOffsetY: 0 };
+    }
+    return base;
+  }
+
+  function lyricsClosedDeltaFor(profileKey, anchorId = 'auto') {
+    const a = anchorId || 'auto';
+    if (profileKey === 'tall_classic') {
+      return { titleOffsetY: 0, titleScale: 0, seekOffsetY: 75, controlsOffsetY: 75 };
+    }
+    if (profileKey === 'tall_zoomed') {
+      if (a === 'auto') return { titleOffsetY: -40, titleScale: 0, seekOffsetY: 0, controlsOffsetY: 0 };
+      if (a === 'top_left') return { titleOffsetY: 0, titleScale: 0.09, seekOffsetY: 0, controlsOffsetY: 0 };
+      if (a === 'top_right') return { titleOffsetY: 0, titleScale: 0.20, seekOffsetY: 5, controlsOffsetY: 0 };
+      if (a === 'bottom') return { titleOffsetY: -155, titleScale: 0, seekOffsetY: 0, controlsOffsetY: 0 };
+      return { titleOffsetY: 0, titleScale: 0, seekOffsetY: 0, controlsOffsetY: 0 };
+    }
+    if (profileKey === 'land_classic') {
+      return { titleOffsetY: -35, titleScale: 0, seekOffsetY: 75, controlsOffsetY: 65 };
+    }
+    if (profileKey === 'land_zoomed') {
+      if (a === 'left' || a === 'right') {
+        return { titleOffsetY: -40, titleScale: 0, seekOffsetY: 90, controlsOffsetY: 80 };
+      }
+      if (a === 'bottom') {
+        return { titleOffsetY: 10, titleScale: 0, seekOffsetY: 150, controlsOffsetY: 145 };
+      }
+    }
+    return { titleOffsetY: 0, titleScale: 0, seekOffsetY: 0, controlsOffsetY: 0 };
+  }
+
+  function ensureOfficialLayoutDefaults() {
+    try {
+      if (localStorage.getItem('qv_official_layout_defaults_v') === '1') return;
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('qv_layout_')) toRemove.push(k);
+      }
+      toRemove.forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem('qv_official_layout_defaults_v', '1');
+    } catch (_) {}
   }
 
   function loadJson(key, fallback) {
@@ -287,6 +382,7 @@
   }
 
   function loadAllTunings() {
+    ensureOfficialLayoutDefaults();
     const map = {};
     for (const k of Object.keys(PROFILES)) {
       const t = loadJson(`qv_layout_${k}`, defaultTuningFor(k));
@@ -481,7 +577,7 @@
   // =========================================================================
   // 4.5 LRCLIB 同步歌詞抓取與 LRC 時間軸解析（零金鑰、支援 CORS）
   // =========================================================================
-  const APP_VERSION = 'web-v32';
+  const APP_VERSION = 'web-v33';
 
   const PREVIEW_LYRICS = {
     isSynced: true,
@@ -1037,6 +1133,7 @@
 
     // 彈簧平滑狀態（唱片、唱臂與所有文字／進度條／按鍵／歌詞佈局同步補間）
     zoomSpringUntil: 0,
+    lastLyricsLayoutOpen: null,
     spring: {
       discSize: { v: 220, vel: 0 },
       centerX: { v: 200, vel: 0 },
@@ -1334,9 +1431,21 @@
       baseSeekW = w * 0.54;
     }
 
-    const ctrlBottom = clamp(baseCtrlB + t.controlsOffsetY, 0, Math.max(0, h - 52));
-    const seekBottom = clamp(baseSeekB + t.seekOffsetY, 0, Math.max(0, h - 26));
-    const titleBottom = clamp(baseTitleB + t.titleOffsetY, 4, Math.max(4, h - 54));
+    const lyricsEnabledNow = t.lyricsEnabled !== false;
+    const hasActiveLyricsNow = !!(state.lyricsData || (state.showLayoutPanel ? PREVIEW_LYRICS : null));
+    const isLyricsLayoutOpen = lyricsEnabledNow && hasActiveLyricsNow;
+    if (state.lastLyricsLayoutOpen !== null && state.lastLyricsLayoutOpen !== isLyricsLayoutOpen) {
+      state.zoomSpringUntil = performance.now() + 750;
+    }
+    state.lastLyricsLayoutOpen = isLyricsLayoutOpen;
+
+    const closedDelta = isLyricsLayoutOpen
+      ? { titleOffsetY: 0, titleScale: 0, seekOffsetY: 0, controlsOffsetY: 0 }
+      : lyricsClosedDeltaFor(profileKey, rawAnchor);
+
+    const ctrlBottom = clamp(baseCtrlB + t.controlsOffsetY + closedDelta.controlsOffsetY, 0, Math.max(0, h - 52));
+    const seekBottom = clamp(baseSeekB + t.seekOffsetY + closedDelta.seekOffsetY, 0, Math.max(0, h - 26));
+    const titleBottom = clamp(baseTitleB + t.titleOffsetY + closedDelta.titleOffsetY, 4, Math.max(4, h - 54));
     const seekWidth = clamp(baseSeekW * t.seekWidthScale, 48, Math.max(48, w - 16));
 
     const titleMaxW = (zoomed && effectiveAnchor === 'bottom') ? (isLandscape ? w * 0.60 : w * 0.88)
@@ -1392,8 +1501,8 @@
       isSquare, isLandscape, isLargeTablet, compact, zoomed, profileKey, effectiveAnchor, tuning: t,
       discSize, centerX, centerY, alignBias, startPad, endPad,
       ctrlBottom, seekBottom, titleBottom, seekWidth, titleMaxW,
-      titleSp: baseTitleSp * t.titleScale,
-      artistSp: baseArtistSp * t.titleScale,
+      titleSp: baseTitleSp * clamp(t.titleScale + closedDelta.titleScale, 0.55, 1.80),
+      artistSp: baseArtistSp * clamp(t.titleScale + closedDelta.titleScale, 0.55, 1.80),
       controlsScale: t.controlsScale,
       lyricsEnabled, lyricsAlpha, lyricsScale, lyricsLineGap, lyricsWeight,
       lyricsOffsetX, lyricsBottom, lyricsMaxW
@@ -1476,7 +1585,8 @@
     const activeData = state.lyricsData || (state.showLayoutPanel ? PREVIEW_LYRICS : null);
     const visible = meta.lyricsEnabled && !!activeData && !state.isSwitchingTrack;
 
-    lyricsLayer.classList.toggle('hidden', !visible);
+    lyricsLayer.classList.remove('hidden');
+    lyricsLayer.classList.toggle('lyrics-collapsed', !visible);
     if (!visible) return;
 
     const stageW = cur.lyricsMaxW;
@@ -2929,6 +3039,20 @@
     }
   }
 
+  function getDeadWaxIconSvg(modeId) {
+    switch (modeId) {
+      case 'none':
+        return '<svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true"><circle cx="12" cy="12" r="7.8" fill="none" stroke="currentColor" stroke-width="2.1"/><line x1="6.7" y1="6.7" x2="17.3" y2="17.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+      case 'spec':
+        return '<svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true"><path d="M5.4 8.2A8.4 8.4 0 0 1 18.6 8.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M18.6 15.8A8.4 8.4 0 0 1 5.4 15.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7.9 9.7A5.2 5.2 0 0 1 16.1 9.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/><path d="M16.1 14.3A5.2 5.2 0 0 1 7.9 14.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/></svg>';
+      case 'duration':
+        return '<svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.1"/><line x1="12" y1="12" x2="12" y2="7.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="12" y1="12" x2="15.6" y2="14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+      case 'custom':
+      default:
+        return '<svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true"><path d="M5.2 18.8L7.2 13.0L16.2 4.0L20.0 7.8L11.0 16.8Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><line x1="13.8" y1="20.0" x2="20.0" y2="20.0" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+    }
+  }
+
   function getZoomAnchorIconSvg(anchorId) {
     if (anchorId === 'auto') {
       return '<svg viewBox="0 0 24 24" class="tab-glyph" aria-hidden="true"><path d="M12 3.2Q12 12 20.8 12Q12 12 12 20.8Q12 12 3.2 12Q12 12 12 3.2Z" fill="currentColor" opacity="0.24"/><path d="M12 3.2Q12 12 20.8 12Q12 12 12 20.8Q12 12 3.2 12Q12 12 12 3.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>';
@@ -3418,7 +3542,7 @@
       const lyricsRangeY = Math.max(200, sh * 0.72);
 
       layoutControlsBody.append(
-        createToggleRow('顯示同步歌詞', lyricsEnabled, (val) => { update({ lyricsEnabled: val }); renderLayoutPanel(); })
+        createToggleRow('顯示同步歌詞', lyricsEnabled, (val) => { state.zoomSpringUntil = performance.now() + 750; update({ lyricsEnabled: val }); renderLayoutPanel(); })
       );
       if (lyricsEnabled) {
         layoutControlsBody.append(
@@ -4109,7 +4233,7 @@
       waxLbl.className = 'row-sub-label';
       waxLbl.textContent = '空白蠟區刻字';
       const waxGrid = document.createElement('div');
-      waxGrid.className = 'deadwax-grid';
+      waxGrid.className = 'deadwax-expressive-row';
       const curWaxMode = dStyle.deadWaxMode || 'none';
       [
         { id: 'none', label: '無' },
@@ -4119,10 +4243,13 @@
       ].forEach((opt) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `m3-chip ${curWaxMode === opt.id ? 'selected' : ''}`;
-        b.textContent = opt.label;
+        b.className = `expressive-tab ${curWaxMode === opt.id ? 'selected' : ''}`;
+        b.title = opt.label;
+        b.setAttribute('aria-label', opt.label);
+        b.innerHTML = getDeadWaxIconSvg(opt.id);
         b.addEventListener('click', () => {
           registerTouch();
+          if (navigator.vibrate) navigator.vibrate(10);
           saveDiscStyle({ deadWaxMode: opt.id });
           renderAppearancePanel();
         });

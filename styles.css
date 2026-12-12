@@ -1242,6 +1242,20 @@ html, body {
 .lyrics-layer {
   pointer-events: none;
   z-index: 6;
+  opacity: 1;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lyrics-layer.lyrics-collapsed {
+  opacity: 0;
+}
+
+.lyrics-stage {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lyrics-layer.lyrics-collapsed .lyrics-stage {
+  transform: translateY(14px);
 }
 
 .lyrics-stage {
@@ -1351,15 +1365,24 @@ html, body {
 }
 
 /* 空白蠟區刻字自訂輸入框與四段選單 */
-.deadwax-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+.deadwax-expressive-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
 }
 
-.deadwax-grid .m3-chip {
-  padding: 5px 6px;
-  text-align: center;
+.deadwax-expressive-row .expressive-tab {
+  border-radius: 13px;
+}
+
+.deadwax-expressive-row .expressive-tab.selected {
+  border-radius: 20px;
+}
+
+.deadwax-expressive-row .tab-glyph {
+  width: 18px;
+  height: 18px;
 }
 
 .deadwax-input {
